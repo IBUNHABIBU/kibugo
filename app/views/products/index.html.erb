@@ -1,29 +1,76 @@
-<% content_for :title, "Products" %>
+<%# app/views/products/index.html.erb %>
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold text-gray-900">Inventory</h1>
+  <%= link_to "Ongeza bidhaa", new_product_path,
+        class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
+</div>
 
-<div class="w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
+<div class="mb-4 flex gap-2">
+  <%= form_with url: products_path, method: :get, local: true, class: "flex gap-2 flex-1" do %>
+    <%= text_field_tag :q, params[:q], placeholder: "Tafuta bidhaa...",
+          class: "flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500" %>
+    <%= select_tag :category,
+          options_for_select([
+            ["Zote", ""],
+            ["Switches", "switches"],
+            ["Wires", "wires"],
+            ["Bulbs", "bulbs"],
+            ["Sockets", "sockets"]
+          ], params[:category]),
+          class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+    <%= submit_tag "Tafuta", class: "rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-900" %>
   <% end %>
+</div>
 
-  <div class="flex justify-between items-center">
-    <h1 class="font-bold text-4xl">Products</h1>
-    <%= link_to "New product", new_product_path, class: "rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white block font-medium" %>
-  </div>
-
-  <div id="products" class="min-w-full divide-y divide-gray-200 space-y-5">
-    <% if @products.any? %>
-      <% @products.each do |product| %>
-        <div class="flex flex-col sm:flex-row justify-between items-center pb-5 sm:pb-0">
-          <%= render product %>
-          <div class="w-full sm:w-auto flex flex-col sm:flex-row space-x-2 space-y-2">
-            <%= link_to "Show", product, class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= link_to "Edit", edit_product_path(product), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-            <%= button_to "Destroy", product, method: :delete, class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
-          </div>
+<div class="space-y-3">
+  <% @products.each do |product| %>
+    <div class="rounded-lg border border-gray-200 bg-white">
+      <div class="flex items-center justify-between border-b border-gray-100 px-4 py-3">
+        <div>
+          <h2 class="font-semibold text-gray-900">
+            <%= link_to product.name, product_path(product), class: "hover:text-indigo-600" %>
+          </h2>
+          <% if product.brand.present? %>
+            <p class="text-xs text-gray-500"><%= product.brand %> · <%= product.category.humanize %></p>
+          <% end %>
         </div>
-      <% end %>
-    <% else %>
-      <p class="text-center my-10">No products found.</p>
-    <% end %>
-  </div>
+        <div class="flex gap-2">
+          <%= link_to "Edit", edit_product_path(product), class: "text-sm text-indigo-600 hover:underline" %>
+          <%= button_to "Delete", product_path(product), method: :delete,
+                form: { data: { turbo_confirm: "Futa #{product.name}?" } },
+                class: "text-sm text-red-600 hover:underline" %>
+        </div>
+      </div>
+
+      <table class="min-w-full divide-y divide-gray-100 text-sm">
+        <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <tr>
+            <th class="px-4 py-2">Variant</th>
+            <th class="px-4 py-2">SKU</th>
+            <th class="px-4 py-2">Cost</th>
+            <th class="px-4 py-2">Sell</th>
+            <th class="px-4 py-2">Stock</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% product.variants.each do |v| %>
+            <tr class="<%= 'bg-red-50' if v.low_stock? %>">
+              <td class="px-4 py-2 font-medium text-gray-900"><%= v.name %></td>
+              <td class="px-4 py-2 text-gray-500"><%= v.sku || "—" %></td>
+              <td class="px-4 py-2 text-gray-600"><%= number_to_currency(v.cost_price, unit: "TZS ", precision: 0) %></td>
+              <td class="px-4 py-2 text-gray-900"><%= number_to_currency(v.sell_price, unit: "TZS ", precision: 0) %></td>
+              <td class="px-4 py-2">
+                <span class="<%= v.low_stock? ? 'font-semibold text-red-600' : 'text-gray-700' %>">
+                  <%= v.formatted_stock %>
+                </span>
+                <% if v.low_stock? %>
+                  <span class="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs text-red-700">Low</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
 </div>

@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  resources :categories
   resources :products
    resources :activity_versions,
             controller: "activity_versions",
