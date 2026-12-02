@@ -3,12 +3,12 @@ class ProductsController < ApplicationController
   before_action :authenticate_user!
   before_action :set_product, only: %i[show edit update destroy]
 
-  def index
-    @products = Product.search(params[:q])
-                       .by_category(params[:category])
-                       .includes(:variants)
-                       .order(:name)
-  end
+ def index
+  @products = Product.search(params[:q])
+                     .by_category(params[:category_id])
+                     .includes(:variants, :category)
+                     .order(:name)
+end
 
   def show; end
 
@@ -19,6 +19,8 @@ class ProductsController < ApplicationController
 
   def create
     @product = Product.new(product_params)
+    @product.category ||= Category.find_by(name: "Other")
+    
     if @product.save
       redirect_to @product, notice: "Bidhaa imeongezwa."
     else
@@ -49,11 +51,12 @@ class ProductsController < ApplicationController
     @product = Product.find(params[:id])
   end
 
-  def product_params
-    params.require(:product).permit(
-      :name, :brand, :category, :description,
-      variants_attributes: %i[id name sku unit cost_price sell_price
-                              stock_quantity low_stock_threshold _destroy]
-    )
-  end
+  
+    def product_params
+      params.require(:product).permit(
+        :name, :brand, :category_id, :description,
+        variants_attributes: %i[id name sku unit cost_price sell_price
+                                stock_quantity low_stock_threshold _destroy]
+      )
+    end
 end

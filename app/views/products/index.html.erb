@@ -9,15 +9,10 @@
   <%= form_with url: products_path, method: :get, local: true, class: "flex gap-2 flex-1" do %>
     <%= text_field_tag :q, params[:q], placeholder: "Tafuta bidhaa...",
           class: "flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500" %>
-    <%= select_tag :category,
-          options_for_select([
-            ["Zote", ""],
-            ["Switches", "switches"],
-            ["Wires", "wires"],
-            ["Bulbs", "bulbs"],
-            ["Sockets", "sockets"]
-          ], params[:category]),
-          class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+    <%= select_tag :category_id,
+      options_from_collection_for_select(Category.ordered, :id, :name, params[:category_id]),
+      { include_blank: "Zote" },
+      class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
     <%= submit_tag "Tafuta", class: "rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-900" %>
   <% end %>
 </div>
