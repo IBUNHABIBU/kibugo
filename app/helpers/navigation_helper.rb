@@ -1,29 +1,47 @@
+# app/helpers/navigation_helper.rb
 module NavigationHelper
-  def nav_link_to(name, path, options = {})
-    options[:class] ||= ""
-    options[:class] += " inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium"
-    options[:class] += current_page?(path) ? " border-amber-300 text-gray-100" : " border-transparent text-gray-100 hover:border-amber-200 hover:text-amber-200"
-    link_to name, path, options
+  NAVIGATION = [
+    { label: "Dashboard", path: :root_path,      icon: :home,            rule: ->(_u) { true } },
+    { label: "Customers", path: :customers_path, icon: :users,           rule: ->(_u) { true } },
+    
+    { label: "Users", path: :users_path, icon: :users,           rule: ->(_u) { true } },
+    # { label: "Sales",     path: :sales_path,     icon: :shopping_cart,   rule: ->(_u) { true } },
+    # { label: "Inventory", path: :spares_path,    icon: :cube,            rule: ->(_u) { true } },
+
+    { label: "Expenses",  path: :expenses_path,  icon: :receipt_percent, rule: ->(_u) { true } },
+    # { label: "Reports",   path: :reports_path,   icon: :chart_bar,       rule: ->(u) { u&.admin? } },
+    { label: "Users",     path: :users_path,     icon: :cog_6_tooth,     rule: ->(u) { u&.admin? } }
+    # { label: "Settings",  path: :settings_path,  icon: :cog_8_tooth,     rule: ->(u) { u&.super_admin? } }
+  ].freeze
+
+  def navigation_items
+    NAVIGATION.select { |item| item[:rule].call(current_user) }
   end
 
-  def mobile_nav_link_to(name, path, options = {})
-    options[:class] ||= ""
-    options[:class] += " block pl-3 pr-4 py-2 border-l-4 text-base font-medium"
-    options[:class] += current_page?(path) ? " bg-green-700 border-amber-300 text-amber-300" : " border-transparent text-gray-100 hover:bg-orange-800 hover:border-amber-200 hover:text-amber-200"
-    link_to name, path, options
+  def render_navigation(mobile: false)
+    content_tag(:ul, class: "flex flex-col gap-1 p-3") do
+      safe_join(navigation_items.map { |item| nav_item(item, mobile: mobile) })
+    end
   end
 
-  def nav_items
-    items = [ [ "Home", root_path ], ["Activities", activities_path ], [ "Dashboard", dashboard_path ], ["Mabango", tv_panels_path], [ "customers", customers_path ], [ "Spares", spares_path ], [ "Expenses", expenses_path ], ["blog", blogs_path] ]
-    user_signed_in? ? items : [ [ "Home", root_path ] ]
-  end
+  private
 
-  def mobile_only_items
-    []
-  end
+  def nav_item(item, mobile: false)
+  path = public_send(item[:path])
+  active = current_page?(path)
 
-  def admin_nav_items
-    return [] unless user_signed_in? && (current_user.admin? || current_user.super_admin?)
-    [ [ "Users", users_path ], [ "Spare Categories", spare_categories_path ] ]
+  classes = "group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors " \
+            "#{active ? 'bg-indigo-600 text-white shadow-sm' : 'text-gray-300 hover:bg-gray-800 hover:text-white'}"
+
+  link_data = mobile ? { action: "click->sidebar#close" } : {}
+
+  content_tag(:li) do
+    link_to path, class: classes, data: link_data do
+      safe_join([
+        heroicon(item[:icon].to_sym, variant: :outline, options: { class: "h-5 w-5" }),
+        content_tag(:span, item[:label])
+      ])
+    end
   end
+end
 end

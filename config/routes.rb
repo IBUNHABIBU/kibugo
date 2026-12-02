@@ -1,16 +1,10 @@
 Rails.application.routes.draw do
-  resources :tv_panels
-  resources :blogs
-  resources :spare_requests
+  resources :products
    resources :activity_versions,
             controller: "activity_versions",
             only: :index
   get "pages/offline"
-  resources :tatizos
-  resources :tv_sizes
-  resources :tv_brands
   resources :customers
-  resources :all_prices
   resources :activities do
     resources :repair_returns, except: :index
     resources :spare_requests, only: %i[new create]

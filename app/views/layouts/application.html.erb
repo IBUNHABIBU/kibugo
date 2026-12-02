@@ -2,10 +2,8 @@
 <html>
   <head>
     <title><%= full_title(yield(:title)) %></title>
-    <meta name="description" content="Veefix bonging
-">
+    <meta name="description" content="Veefix bonging">
     <meta name="robots" content="index, follow">
-
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
@@ -22,54 +20,80 @@
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-   <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
     <meta name="theme-color" content="#0f172a">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
 
-  <!-- Tom Select JS + CSS -->
-  <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
-  <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
-  
+    <!-- Tom Select -->
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/js/tom-select.complete.min.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/tom-select@2.6.2/dist/css/tom-select.css" rel="stylesheet">
+
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
 
-        
-      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-      <!-- Chartkick -->
-      <script src="https://cdn.jsdelivr.net/npm/chartkick@5.0.1/dist/chartkick.min.js"></script>
-      
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartkick@5.0.1/dist/chartkick.min.js"></script>
+
     <%= javascript_importmap_tags %>
     <%= javascript_include_tag "https://www.gstatic.com/charts/loader.js" %>
+
     <script>
-        if ("serviceWorker" in navigator) {
-          window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/service-worker.js")
-              .then((registration) => {
-                console.log("Service Worker registered:", registration.scope);
-              })
-              .catch((error) => {
-                console.error("Service Worker registration failed:", error);
-              });
-          });
-        }
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/service-worker.js")
+            .then((r) => console.log("Service Worker registered:", r.scope))
+            .catch((e) => console.error("Service Worker registration failed:", e));
+        });
+      }
     </script>
   </head>
 
-  <body class="min-h-screen bg-neutral-light" data-turbo-cache="false">
+  <body class="min-h-screen bg-neutral-light" data-turbo-cache="false" data-controller="sidebar">
+    <div class="flex min-h-screen">
+      <%= render "shared/navigation" %>
 
-    <%= render "shared/navigation" %>
-    
-    <%= turbo_frame_tag "flash" do %>
-      <%= render "shared/flash_messages" %>
-    <% end %>
-    
-    <main class="container mx-auto px-4 py-8">
-      <%= yield %>
-    </main>
+      <div class="flex flex-1 flex-col min-w-0">
+        <%# Mobile top bar %>
+        <header class="grid h-14 grid-cols-3 items-center border-b border-gray-200 bg-white px-4 lg:hidden">
+          <button type="button"
+                  data-action="click->sidebar#open"
+                  class="justify-self-start rounded-md p-2 text-gray-700 hover:bg-gray-100">
+                
+            <i class="bi bi-list text-2xl"></i>
+          </button>
+          <span class="justify-self-center font-semibold text-gray-900">Kibugo</span>
+          <span></span>
+        </header>
 
-    <%= render "shared/footer" %>
+        <%= turbo_frame_tag "flash" do %>
+          <%= render "shared/flash_messages" %>
+        <% end %>
+
+        <main class="container mx-auto flex-1 px-4 py-8"><%= yield %></main>
+        <%= render "shared/footer" %>
+      </div>
+    </div>
+
+    <%# Mobile drawer %>
+    <div data-sidebar-target="drawer" class="fixed inset-0 z-50 hidden lg:hidden">
+      <div data-action="click->sidebar#close" class="absolute inset-0 bg-black/50"></div>
+      <aside class="relative flex h-full w-64 flex-col bg-gray-900 shadow-xl">
+        <div class="flex h-16 items-center justify-between border-b border-gray-800 px-6">
+          <span class="text-lg font-semibold text-white">Kibugo</span>
+          <button type="button"
+                  data-action="click->sidebar#close"
+                  class="rounded-md p-1 text-gray-400 hover:bg-gray-800 hover:text-white">
+            <i class="bi bi-x-lg text-xl"></i>
+            responsive
+          </button>
+        </div>
+
+        <% if user_signed_in? %>
+          <div class="flex-1 overflow-y-auto"><%= render_navigation(mobile: true) %></div>
+          <%= render "shared/sidebar_user_block" %>
+        <% end %>
+      </aside>
+    </div>
   </body>
 </html>
