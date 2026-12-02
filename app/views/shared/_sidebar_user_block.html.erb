@@ -1,0 +1,14 @@
+<%# app/views/shared/_sidebar_user_block.html.erb %>
+<div class="border-t border-gray-800 p-4">
+  <div class="flex items-center gap-3">
+    <div class="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-500 text-sm font-semibold text-white">
+      <%= current_user.first_name.to_s.first&.upcase || "?" %>
+    </div>
+    <div class="min-w-0 flex-1">
+      <p class="truncate text-sm font-medium text-white"><%= current_user.display_name %></p>
+      <p class="truncate text-xs capitalize text-gray-400"><%= current_user.role.humanize %></p>
+    </div>
+  </div>
+  <%= button_to "Sign out", destroy_user_session_path, method: :delete,
+        class: "mt-3 w-full rounded-md bg-gray-800 px-3 py-1.5 text-xs font-medium text-gray-300 hover:bg-gray-700 hover:text-white" %>
+</div>
