@@ -54,7 +54,15 @@ module IconsHelper
 
         inclusivity:    heroicon("user-group", variant: :solid, options: { class: classes }),
         integrity:      heroicon("scale", variant: :solid, options: { class: classes }),
-        passion:        heroicon("heart", variant: :solid, options: { class: classes })
+        passion:        heroicon("heart", variant: :solid, options: { class: classes }),
+        dashboard:        heroicon("rectangle-group", variant: :solid, options: { class: classes }),
+      # Mpya — duka la vifaa vya umeme
+      # Rekebisha hizi:
+         products:   heroicon("cube", variant: :solid, options: { class: classes }),
+         categories: heroicon("folder", variant: :solid, options: { class: classes }),
+         expenses:   heroicon("receipt-percent", variant: :solid, options: { class: classes }),
+         sales:      heroicon("shopping-cart", variant: :solid, options: { class: classes }),
+         reports:    heroicon("chart-bar", variant: :solid, options: { class: classes })
       }
 
       icon_map[icon_name] || content_tag(:div, icon_name.to_s.first(2).upcase, class: classes)
