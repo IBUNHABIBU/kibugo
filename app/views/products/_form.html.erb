@@ -21,17 +21,9 @@
     </div>
     <div>
       <%= f.label :category, "Category", class: "block text-sm font-medium text-gray-700" %>
-      <%= f.select :category,
-            options_for_select([
-              ["Switches", "switches"],
-              ["Wires", "wires"],
-              ["Bulbs", "bulbs"],
-              ["Sockets", "sockets"],
-              ["Breakers", "breakers"],
-              ["Other", "other"]
-            ], product.category),
-            { include_blank: "Chagua..." },
-            class: "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+        <%= f.collection_select :category_id, Category.ordered, :id, :name,
+        { include_blank: "Chagua..." },
+        class: "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" %>
     </div>
     <div>
       <%= f.label :description, "Maelezo", class: "block text-sm font-medium text-gray-700" %>
@@ -46,6 +38,11 @@
         <%= render "variant_fields", f: vf %>
       <% end %>
     </div>
+
+    <%# Ongeza variant mpya kama hakuna variant iliyojengwa %>
+    <% if product.variants.empty? %>
+      <p class="mt-2 text-xs text-gray-500">Hakuna variants bado. Bonyeza "Ongeza Variant" kuongeza.</p>
+    <% end %>
   </div>
 
   <div class="flex gap-2">

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_10_06_120660) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_03_193656) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120660) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "categories", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.text "description"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_categories_on_name", unique: true
+    t.index ["slug"], name: "index_categories_on_slug", unique: true
+  end
+
   create_table "customers", force: :cascade do |t|
     t.string "name"
     t.string "phone"
@@ -60,6 +70,38 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120660) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_customers_on_user_id"
+  end
+
+  create_table "products", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "brand"
+    t.bigint "category_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category_id"], name: "index_products_on_category_id"
+    t.index ["name"], name: "index_products_on_name"
+  end
+
+  create_table "sale_items", force: :cascade do |t|
+    t.bigint "sale_id", null: false
+    t.bigint "variant_id", null: false
+    t.integer "quantity"
+    t.integer "unit_price"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["sale_id"], name: "index_sale_items_on_sale_id"
+    t.index ["variant_id"], name: "index_sale_items_on_variant_id"
+  end
+
+  create_table "sales", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "total"
+    t.string "payment_method"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "status", default: "draft", null: false
+    t.index ["status"], name: "index_sales_on_status"
+    t.index ["user_id"], name: "index_sales_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -82,6 +124,22 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120660) do
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
   end
 
+  create_table "variants", force: :cascade do |t|
+    t.bigint "product_id", null: false
+    t.string "name", null: false
+    t.string "sku"
+    t.string "unit", default: "piece", null: false
+    t.decimal "cost_price", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "sell_price", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "stock_quantity", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "low_stock_threshold", precision: 10, scale: 2, default: "0.0", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["product_id", "name"], name: "index_variants_on_product_id_and_name", unique: true
+    t.index ["product_id"], name: "index_variants_on_product_id"
+    t.index ["sku"], name: "index_variants_on_sku", unique: true
+  end
+
   create_table "versions", force: :cascade do |t|
     t.string "whodunnit"
     t.datetime "created_at"
@@ -96,4 +154,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_10_06_120660) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "customers", "users"
+  add_foreign_key "products", "categories"
+  add_foreign_key "sale_items", "sales"
+  add_foreign_key "sale_items", "variants"
+  add_foreign_key "sales", "users"
+  add_foreign_key "variants", "products"
 end

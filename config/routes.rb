@@ -1,4 +1,11 @@
 Rails.application.routes.draw do
+  # config/routes.rb
+resources :sales, only: %i[index show new edit update destroy] do
+  member do
+    post :complete
+    resources :sale_items, only: :destroy
+  end
+end
   resources :categories
   resources :products
    resources :activity_versions,

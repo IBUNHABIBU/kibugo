@@ -11,7 +11,7 @@
           class: "flex-1 rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500" %>
     <%= select_tag :category_id,
       options_from_collection_for_select(Category.ordered, :id, :name, params[:category_id]),
-      { include_blank: "Zote" },
+      include_blank: "Zote",
       class: "rounded-md border border-gray-300 px-3 py-2 text-sm" %>
     <%= submit_tag "Tafuta", class: "rounded-md bg-gray-800 px-4 py-2 text-sm font-medium text-white hover:bg-gray-900" %>
   <% end %>
@@ -26,7 +26,7 @@
             <%= link_to product.name, product_path(product), class: "hover:text-indigo-600" %>
           </h2>
           <% if product.brand.present? %>
-            <p class="text-xs text-gray-500"><%= product.brand %> · <%= product.category.humanize %></p>
+            <p class="text-xs text-gray-500"><%= product.brand %> · <%= product.category&.name %></p>
           <% end %>
         </div>
         <div class="flex gap-2">

@@ -54,7 +54,7 @@ end
   
     def product_params
       params.require(:product).permit(
-        :name, :brand, :category_id, :description,
+        :name, :brand, :category_id,
         variants_attributes: %i[id name sku unit cost_price sell_price
                                 stock_quantity low_stock_threshold _destroy]
       )

@@ -1,0 +1,14 @@
+<%# app/views/sales/_sale_item.html.erb %>
+<tr id="<%= dom_id(item) %>">
+  <td class="px-4 py-2"><%= item.variant.product.name %> — <%= item.variant.name %></td>
+  <td class="px-4 py-2"><%= item.quantity %> <%= item.variant.unit_label %></td>
+  <td class="px-4 py-2"><%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %></td>
+  <td class="px-4 py-2 font-medium"><%= number_to_currency(item.line_total, unit: "TZS ", precision: 0) %></td>
+  <td class="px-4 py-2 text-right">
+    <%= button_to "Ondoa",
+          sale_sale_item_path(item.sale, item),
+          method: :delete,
+          data: { turbo_confirm: "Ondoa?" },
+          class: "text-red-600 text-xs hover:underline" %>
+  </td>
+</tr>

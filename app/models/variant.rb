@@ -1,6 +1,7 @@
 # app/models/variant.rb
 class Variant < ApplicationRecord
   belongs_to :product
+  has_many :sale_items, dependent: :restrict_with_error
 
   UNITS = %w[piece meter roll].freeze
 
@@ -9,6 +10,8 @@ class Variant < ApplicationRecord
   validates :cost_price, :sell_price, numericality: { greater_than_or_equal_to: 0 }
   validates :stock_quantity, numericality: { greater_than_or_equal_to: 0 }
   validates :sku, uniqueness: true, allow_blank: true
+
+  before_validation :normalize_sku
 
   def display_name
     "#{product.name} — #{name}"
@@ -32,5 +35,19 @@ class Variant < ApplicationRecord
     else
       "#{stock_quantity} #{unit_label}"
     end
+  end
+
+  def reduce_stock!(amount)
+    with_lock do
+      new_stock = stock_quantity - amount
+      raise "Stock haitoshi kwa #{display_name}. Iliyopo: #{stock_quantity}" if new_stock.negative?
+      update!(stock_quantity: new_stock)
+    end
+  end
+
+  private
+
+  def normalize_sku
+    self.sku = nil if sku.blank?
   end
 end

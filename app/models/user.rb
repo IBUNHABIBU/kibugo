@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :customers, dependent: :restrict_with_error
   has_many :expenses, dependent: :nullify
   has_many :spare_purchases, dependent: :nullify
+  has_many :sales
 
   scope :visible_users, -> { where(role: [ "user", "admin" ]) }
 

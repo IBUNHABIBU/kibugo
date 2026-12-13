@@ -1,0 +1,34 @@
+<%# app/views/products/_variant_fields.html.erb %>
+<div class="grid gap-3 rounded-md border border-gray-200 bg-gray-50 p-3 sm:grid-cols-7">
+  <div class="sm:col-span-2">
+    <%= f.label :name, "Jina", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.text_field :name, placeholder: "Two-way, 1.5mm",
+          class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :sku, "SKU", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.text_field :sku, placeholder: "SW-2W",
+          class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :unit, "Unit", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.select :unit,
+      options_for_select([["Piece", "piece"], ["Meter", "meter"], ["Roll", "roll"]], f.object&.unit || "piece"),
+      {}, class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :cost_price, "Cost", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.number_field :cost_price, step: "0.01",
+          class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :sell_price, "Sell", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.number_field :sell_price, step: "0.01",
+          class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :stock_quantity, "Stock", class: "block text-xs font-medium text-gray-600" %>
+    <%= f.number_field :stock_quantity, step: "0.01",
+          class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
+  </div>
+</div>

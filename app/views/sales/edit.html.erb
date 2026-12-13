@@ -1,0 +1,64 @@
+<%# app/views/sales/edit.html.erb %>
+<div class="max-w-5xl mx-auto" data-controller="pos">
+  <h1 class="text-2xl font-semibold text-gray-900 mb-6">Mauzo Mapya</h1>
+
+  <%# Ongeza variant — form inawasilisha kwa Turbo Stream %>
+  <div class="mb-6 rounded-lg border border-gray-200 bg-white p-4">
+    <h2 class="text-sm font-semibold text-gray-900 mb-2">Ongeza bidhaa</h2>
+
+    <%= form_with url: sale_path(@sale), method: :patch, data: { turbo_frame: "sale_items" } do |f| %>
+      <div class="grid gap-3 sm:grid-cols-4">
+        <div class="sm:col-span-2">
+          <%= label_tag :variant_id, "Bidhaa", class: "block text-xs font-medium text-gray-600" %>
+          <%= select_tag "sale_item[variant_id]",
+                options_from_collection_for_select(
+                  @variants,
+                  :id,
+                  ->(v) { "#{v.product.name} — #{v.name} (#{v.formatted_stock})" }
+                ),
+                { include_blank: "Chagua...", class: "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" } %>
+        </div>
+        <div>
+          <%= label_tag :quantity, "Quantity", class: "block text-xs font-medium text-gray-600" %>
+          <%= number_field_tag "sale_item[quantity]", 1, step: "1", min: "1",
+                class: "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+        </div>
+        <div>
+          <%= label_tag :unit_price, "Bei", class: "block text-xs font-medium text-gray-600" %>
+          <%= number_field_tag "sale_item[unit_price]", nil, step: "0.01", min: "0",
+                placeholder: "TZS",
+                class: "mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+        </div>
+      </div>
+
+      <div class="mt-3">
+        <%= f.submit "＋ Ongeza kwenye cart",
+              class: "rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700" %>
+      </div>
+    <% end %>
+  </div>
+
+  <%# Cart — Turbo Frame itabadilika %>
+  <%= turbo_frame_tag "sale_items" do %>
+    <%= render "cart", sale: @sale %>
+  <% end %>
+
+  <%# Kamilisha — button inategemea cart, kwa hiyo iwe ndani ya Turbo Stream %>
+  <div class="mt-6 rounded-lg border border-gray-200 bg-white p-4">
+    <%= form_with url: complete_sale_path(@sale), method: :post, local: true do |f| %>
+      <div class="mb-3">
+        <%= label_tag :payment_method, "Njia ya malipo", class: "block text-sm font-medium text-gray-700 mb-2" %>
+        <%= select_tag :payment_method,
+              options_for_select([["Cash", "cash"], ["Mobile Money", "mobile_money"], ["Card", "card"]]),
+              class: "w-full rounded-md border border-gray-300 px-3 py-2 text-sm" %>
+      </div>
+
+      <div class="flex gap-2">
+        <%= f.submit "Kamilisha Mauzo",
+              disabled: @sale.sale_items.empty?,
+              class: "rounded-md bg-green-600 px-6 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50" %>
+        <%= link_to "Cancel", sales_path, class: "rounded-md border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50" %>
+      </div>
+    <% end %>
+  </div>
+</div>

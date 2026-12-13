@@ -5,10 +5,13 @@ module NavigationHelper
     { label: "Customers", path: :customers_path, icon: :users,           rule: ->(_u) { true } },
     
     { label: "Users", path: :users_path, icon: :users,           rule: ->(_u) { true } },
+    
     # { label: "Sales",     path: :sales_path,     icon: :shopping_cart,   rule: ->(_u) { true } },
     # { label: "Inventory", path: :spares_path,    icon: :cube,            rule: ->(_u) { true } },
 
     { label: "Expenses",  path: :expenses_path,  icon: :receipt_percent, rule: ->(_u) { true } },
+  
+    { label: "Sales", path: :sales_path, icon: :shopping_cart, rule: ->(_u) { true } },
     # { label: "Reports",   path: :reports_path,   icon: :chart_bar,       rule: ->(u) { u&.admin? } },
     { label: "Users",     path: :users_path,     icon: :cog_6_tooth,     rule: ->(u) { u&.admin? } }
     # { label: "Settings",  path: :settings_path,  icon: :cog_8_tooth,     rule: ->(u) { u&.super_admin? } }
