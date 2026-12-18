@@ -1,1 +1,13 @@
-Home
+<% if @is_new_store %>
+  <%= render "empty_state",
+        categories_count: @categories_count,
+        products_count: @products_count,
+        sales_count: @sales_count %>
+<% else %>
+  <%= render "dashboard",
+        today_revenue: @today_revenue,
+        today_items: @today_items,
+        today_expenses: @today_expenses,
+        low_stock_variants: @low_stock_variants,
+        recent_sales: @recent_sales %>
+<% end %>
