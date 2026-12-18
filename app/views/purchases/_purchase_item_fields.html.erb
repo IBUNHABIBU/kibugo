@@ -1,0 +1,20 @@
+<%# app/views/purchases/_purchase_item_fields.html.erb %>
+<div class="grid gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 sm:grid-cols-4">
+  <div class="sm:col-span-2">
+    <%= f.label :variant_id, "Bidhaa", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.collection_select :variant_id,
+          variants, :id, ->(v) { "#{v.product.name} — #{v.name}" },
+          { include_blank: "Chagua..." },
+          class: "mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :quantity, "Qty", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.number_field :quantity, step: "1", min: "0",
+          class: "mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" %>
+  </div>
+  <div>
+    <%= f.label :unit_cost, "Bei ya kununua", class: "block text-xs font-medium text-slate-600" %>
+    <%= f.number_field :unit_cost, step: "100", min: "0",
+          class: "mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" %>
+  </div>
+</div>
