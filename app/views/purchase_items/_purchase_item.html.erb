@@ -1,0 +1,22 @@
+<div id="<%= dom_id purchase_item %>" class="w-full sm:w-auto my-5 space-y-5">
+  <div>
+    <strong class="block font-medium mb-1">Quantity:</strong>
+    <%= purchase_item.quantity %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Unit cost:</strong>
+    <%= purchase_item.unit_cost %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Purchase:</strong>
+    <%= purchase_item.purchase_id %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Variant:</strong>
+    <%= purchase_item.variant_id %>
+  </div>
+  <div>
+    <strong class="block font-medium mb-1">Line total:</strong>
+    <%= purchase_item.line_total %>
+  </div>
+</div>

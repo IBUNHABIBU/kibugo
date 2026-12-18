@@ -1,0 +1,42 @@
+<%= form_with(model: purchase_item, class: "contents") do |form| %>
+  <% if purchase_item.errors.any? %>
+    <div id="error_explanation" class="bg-red-50 text-red-500 px-3 py-2 font-medium rounded-md mt-3">
+      <h2><%= pluralize(purchase_item.errors.count, "error") %> prohibited this purchase_item from being saved:</h2>
+
+      <ul class="list-disc ml-6">
+        <% purchase_item.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="my-5">
+    <%= form.label :quantity %>
+    <%= form.number_field :quantity, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": purchase_item.errors[:quantity].none?, "border-red-400 focus:outline-red-600": purchase_item.errors[:quantity].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :unit_cost %>
+    <%= form.number_field :unit_cost, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": purchase_item.errors[:unit_cost].none?, "border-red-400 focus:outline-red-600": purchase_item.errors[:unit_cost].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :purchase_id %>
+    <%= form.text_field :purchase_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": purchase_item.errors[:purchase_id].none?, "border-red-400 focus:outline-red-600": purchase_item.errors[:purchase_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :variant_id %>
+    <%= form.text_field :variant_id, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": purchase_item.errors[:variant_id].none?, "border-red-400 focus:outline-red-600": purchase_item.errors[:variant_id].any?}] %>
+  </div>
+
+  <div class="my-5">
+    <%= form.label :line_total %>
+    <%= form.number_field :line_total, class: ["block shadow-sm rounded-md border px-3 py-2 mt-2 w-full", {"border-gray-400 focus:outline-blue-600": purchase_item.errors[:line_total].none?, "border-red-400 focus:outline-red-600": purchase_item.errors[:line_total].any?}] %>
+  </div>
+
+  <div class="inline">
+    <%= form.submit class: "w-full sm:w-auto rounded-md px-3.5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white inline-block font-medium cursor-pointer" %>
+  </div>
+<% end %>

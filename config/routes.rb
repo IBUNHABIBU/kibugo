@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  resources :purchase_items
+  resources :purchases
+  resources :suppliers
   # config/routes.rb
 resources :sales, only: %i[index show new edit update destroy] do
    resources :sale_items, only: %i[destroy update]   # ← ongeza hii

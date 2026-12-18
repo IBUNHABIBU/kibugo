@@ -55,7 +55,9 @@ module IconsHelper
         inclusivity:    heroicon("user-group", variant: :solid, options: { class: classes }),
         integrity:      heroicon("scale", variant: :solid, options: { class: classes }),
         passion:        heroicon("heart", variant: :solid, options: { class: classes }),
-        dashboard:        heroicon("rectangle-group", variant: :solid, options: { class: classes }),
+        dashboard:        heroicon("rectangle-group", variant: :solid, options: { class: classes }),# app/helpers/icons_helper.rb
+         purchases: heroicon("truck", variant: :solid, options: { class: classes }),
+         suppliers: heroicon("building-storefront", variant: :solid, options: { class: classes })
       # Mpya — duka la vifaa vya umeme
       # Rekebisha hizi:
          products:   heroicon("cube", variant: :solid, options: { class: classes }),

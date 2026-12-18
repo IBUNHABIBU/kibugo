@@ -2,6 +2,8 @@
 class Variant < ApplicationRecord
   belongs_to :product
   has_many :sale_items, dependent: :restrict_with_error
+  
+  has_many :purchase_items, dependent: :restrict_with_error
 
   UNITS = %w[piece meter roll].freeze
 
