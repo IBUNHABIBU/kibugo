@@ -1,0 +1,52 @@
+<div class="max-w-2xl mx-auto">
+  <div class="rounded-lg border border-gray-200 bg-white p-8">
+    <h1 class="text-2xl font-semibold text-gray-900 mb-2">Karibu Kibugo! 👋</h1>
+    <p class="text-gray-600 mb-6">Duka lako halijaanza. Tufanye mambo 3:</p>
+
+    <%# Hatua 1: Categories %>
+    <div class="mb-4 flex items-start gap-4 rounded-lg border <%= categories_count > 0 ? 'border-green-200 bg-green-50' : 'border-gray-200' %> p-4">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full <%= categories_count > 0 ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600' %> font-semibold">
+        <%= categories_count > 0 ? "✓" : "1" %>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-semibold text-gray-900">Ongeza categories</h3>
+        <p class="text-sm text-gray-600">Wires, Switches, Bulbs, n.k.</p>
+      </div>
+      <% if categories_count == 0 %>
+        <%= link_to "Anza", new_category_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700" %>
+      <% end %>
+    </div>
+
+    <%# Hatua 2: Products %>
+    <div class="mb-4 flex items-start gap-4 rounded-lg border <%= products_count > 0 ? 'border-green-200 bg-green-50' : 'border-gray-200' %> p-4 <%= categories_count == 0 ? 'opacity-50' : '' %>">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full <%= products_count > 0 ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600' %> font-semibold">
+        <%= products_count > 0 ? "✓" : "2" %>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-semibold text-gray-900">Ongeza bidhaa</h3>
+        <p class="text-sm text-gray-600">Wire 2.5mm, Switch Two-way, n.k.</p>
+      </div>
+      <% if products_count == 0 && categories_count > 0 %>
+        <%= link_to "Anza", new_product_path, class: "rounded-md bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700" %>
+      <% elsif categories_count == 0 %>
+        <span class="text-xs text-gray-400">Inahitaji categories kwanza</span>
+      <% end %>
+    </div>
+
+    <%# Hatua 3: Sales %>
+    <div class="flex items-start gap-4 rounded-lg border <%= sales_count > 0 ? 'border-green-200 bg-green-50' : 'border-gray-200' %> p-4 <%= products_count == 0 ? 'opacity-50' : '' %>">
+      <div class="flex h-8 w-8 items-center justify-center rounded-full <%= sales_count > 0 ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600' %> font-semibold">
+        <%= sales_count > 0 ? "✓" : "3" %>
+      </div>
+      <div class="flex-1">
+        <h3 class="font-semibold text-gray-900">Anza kuuza</h3>
+        <p class="text-sm text-gray-600">POS iko tayari ukishakuwa na bidhaa</p>
+      </div>
+      <% if sales_count == 0 && products_count > 0 %>
+        <%= link_to "Fungua POS", new_sale_path, class: "rounded-md bg-green-600 px-4 py-2 text-sm text-white hover:bg-green-700" %>
+      <% elsif products_count == 0 %>
+        <span class="text-xs text-gray-400">Inahitaji bidhaa kwanza</span>
+      <% end %>
+    </div>
+  </div>
+</div>
