@@ -48,9 +48,8 @@
     <div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
       <%= form_with url: purchases_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-4" do %>
         <%= select_tag :supplier_id,
-              options_from_collection_for_select(Supplier.ordered, :id, :name, params[:supplier_id]),
-              { include_blank: "Supplier zote" },
-              class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none" %>
+      options_from_collection_for_select(Supplier.ordered, :id, :name, params[:supplier_id]),
+      { include_blank: "Supplier zote", class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none" } %>
         <%= date_field_tag :from, params[:from],
               class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none" %>
         <%= date_field_tag :to, params[:to],

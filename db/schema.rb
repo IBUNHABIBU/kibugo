@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_18_080107) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_125808) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -95,6 +95,31 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_080107) do
     t.index ["name"], name: "index_products_on_name"
   end
 
+  create_table "purchase_items", force: :cascade do |t|
+    t.integer "quantity"
+    t.integer "unit_cost"
+    t.bigint "purchase_id", null: false
+    t.bigint "variant_id", null: false
+    t.integer "line_total"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["purchase_id"], name: "index_purchase_items_on_purchase_id"
+    t.index ["variant_id"], name: "index_purchase_items_on_variant_id"
+  end
+
+  create_table "purchases", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "supplier_id", null: false
+    t.date "date"
+    t.integer "total"
+    t.string "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["date"], name: "index_purchases_on_date"
+    t.index ["supplier_id"], name: "index_purchases_on_supplier_id"
+    t.index ["user_id"], name: "index_purchases_on_user_id"
+  end
+
   create_table "sale_items", force: :cascade do |t|
     t.bigint "sale_id", null: false
     t.bigint "variant_id", null: false
@@ -116,6 +141,16 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_080107) do
     t.string "status", default: "draft", null: false
     t.index ["status"], name: "index_sales_on_status"
     t.index ["user_id"], name: "index_sales_on_user_id"
+  end
+
+  create_table "suppliers", force: :cascade do |t|
+    t.string "name"
+    t.string "phone"
+    t.string "email"
+    t.string "place"
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "users", force: :cascade do |t|
@@ -170,6 +205,10 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_18_080107) do
   add_foreign_key "customers", "users"
   add_foreign_key "expenses", "users"
   add_foreign_key "products", "categories"
+  add_foreign_key "purchase_items", "purchases"
+  add_foreign_key "purchase_items", "variants"
+  add_foreign_key "purchases", "suppliers"
+  add_foreign_key "purchases", "users"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sale_items", "variants"
   add_foreign_key "sales", "users"

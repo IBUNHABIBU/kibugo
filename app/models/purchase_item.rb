@@ -17,13 +17,11 @@ class PurchaseItem < ApplicationRecord
   end
 
   def apply_stock_change
+    old_quantity = quantity_before_last_save.to_d
+
     if destroyed?
-      variant.update!(stock_quantity: variant.stock_quantity - quantity.to_d)
+      variant.update!(stock_quantity: variant.stock_quantity - old_quantity)
     else
-      # Kama item ilibadilishwa (quantity/unit_cost), tunahitaji kuhesabu upya
-      # Kwa urahisi, tunaongeza quantity mpya na kupunguza ya zamani
-      # (kama ni create, quantity_was ni 0)
-      old_quantity = quantity_before_last_save.to_d
       diff = quantity.to_d - old_quantity
       variant.update!(
         stock_quantity: variant.stock_quantity + diff,
