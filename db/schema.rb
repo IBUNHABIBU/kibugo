@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_03_193656) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_18_080107) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -72,6 +72,19 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_193656) do
     t.index ["user_id"], name: "index_customers_on_user_id"
   end
 
+  create_table "expenses", force: :cascade do |t|
+    t.string "category"
+    t.integer "amount", null: false
+    t.date "date"
+    t.string "notes"
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["category"], name: "index_expenses_on_category"
+    t.index ["date"], name: "index_expenses_on_date"
+    t.index ["user_id"], name: "index_expenses_on_user_id"
+  end
+
   create_table "products", force: :cascade do |t|
     t.string "name", null: false
     t.string "brand"
@@ -85,10 +98,11 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_193656) do
   create_table "sale_items", force: :cascade do |t|
     t.bigint "sale_id", null: false
     t.bigint "variant_id", null: false
-    t.integer "quantity"
-    t.integer "unit_price"
+    t.decimal "quantity", precision: 10, scale: 2, default: "0.0", null: false
+    t.decimal "unit_price", precision: 10, scale: 2, default: "0.0", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.decimal "line_total", precision: 12, scale: 2, default: "0.0", null: false
     t.index ["sale_id"], name: "index_sale_items_on_sale_id"
     t.index ["variant_id"], name: "index_sale_items_on_variant_id"
   end
@@ -154,6 +168,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_193656) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "customers", "users"
+  add_foreign_key "expenses", "users"
   add_foreign_key "products", "categories"
   add_foreign_key "sale_items", "sales"
   add_foreign_key "sale_items", "variants"

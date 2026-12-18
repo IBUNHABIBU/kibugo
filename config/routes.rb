@@ -1,9 +1,9 @@
 Rails.application.routes.draw do
   # config/routes.rb
 resources :sales, only: %i[index show new edit update destroy] do
+   resources :sale_items, only: :destroy   # ← ongeza hii
   member do
     post :complete
-    resources :sale_items, only: :destroy
   end
 end
   resources :categories
