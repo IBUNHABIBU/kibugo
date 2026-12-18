@@ -1,0 +1,89 @@
+<%# app/views/home/_dashboard.html.erb %>
+<div class="space-y-6">
+  <%# Takwimu 3 %>
+  <div class="grid gap-4 sm:grid-cols-3">
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
+      <p class="text-xs uppercase text-gray-500">Mauzo ya leo</p>
+      <p class="mt-1 text-2xl font-semibold text-gray-900">
+        <%= number_to_currency(today_revenue, unit: "TZS ", precision: 0) %>
+      </p>
+    </div>
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
+      <p class="text-xs uppercase text-gray-500">Bidhaa zilizouzwa</p>
+      <p class="mt-1 text-2xl font-semibold text-gray-900"><%= today_items.to_i %></p>
+    </div>
+    <div class="rounded-lg border border-gray-200 bg-white p-4">
+      <p class="text-xs uppercase text-gray-500">Matumizi ya leo</p>
+      <p class="mt-1 text-2xl font-semibold text-gray-900">
+        <%= number_to_currency(today_expenses, unit: "TZS ", precision: 0) %>
+      </p>
+    </div>
+  </div>
+
+  <%# Low stock %>
+  <div class="rounded-lg border border-gray-200 bg-white">
+    <div class="border-b border-gray-100 px-4 py-3">
+      <h2 class="text-sm font-semibold text-gray-900">Bidhaa zinazoisha</h2>
+    </div>
+    <% if low_stock_variants.any? %>
+      <table class="min-w-full divide-y divide-gray-100 text-sm">
+        <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <tr>
+            <th class="px-4 py-2">Bidhaa</th>
+            <th class="px-4 py-2">Stock</th>
+            <th class="px-4 py-2">Kiwango</th>
+            <th class="px-4 py-2"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% low_stock_variants.each do |v| %>
+            <tr>
+              <td class="px-4 py-2 font-medium text-gray-900"><%= v.product.name %> — <%= v.name %></td>
+              <td class="px-4 py-2 text-red-600 font-semibold"><%= v.formatted_stock %></td>
+              <td class="px-4 py-2 text-gray-500"><%= v.low_stock_threshold %></td>
+              <td class="px-4 py-2 text-right">
+                <%= link_to "Ongeza stock", edit_product_path(v.product), class: "text-indigo-600 text-xs hover:underline" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="px-4 py-6 text-center text-sm text-gray-500">Hakuna bidhaa zinazoisha.</p>
+    <% end %>
+  </div>
+
+  <%# Mauzo ya hivi karibuni %>
+  <div class="rounded-lg border border-gray-200 bg-white">
+    <div class="border-b border-gray-100 px-4 py-3 flex items-center justify-between">
+      <h2 class="text-sm font-semibold text-gray-900">Mauzo ya hivi karibuni</h2>
+      <%= link_to "Ona yote", sales_path, class: "text-xs text-indigo-600 hover:underline" %>
+    </div>
+    <% if recent_sales.any? %>
+      <table class="min-w-full divide-y divide-gray-100 text-sm">
+        <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
+          <tr>
+            <th class="px-4 py-2">#</th>
+            <th class="px-4 py-2">Tarehe</th>
+            <th class="px-4 py-2">Malipo</th>
+            <th class="px-4 py-2 text-right">Jumla</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          <% recent_sales.each do |sale| %>
+            <tr class="hover:bg-gray-50">
+              <td class="px-4 py-2 font-medium text-gray-900">
+                <%= link_to "##{sale.id}", sale_path(sale), class: "hover:text-indigo-600" %>
+              </td>
+              <td class="px-4 py-2 text-gray-600"><%= sale.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+              <td class="px-4 py-2 capitalize text-gray-600"><%= sale.payment_method.humanize %></td>
+              <td class="px-4 py-2 text-right font-semibold"><%= number_to_currency(sale.total, unit: "TZS ", precision: 0) %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p class="px-4 py-6 text-center text-sm text-gray-500">Hakuna mauzo bado.</p>
+    <% end %>
+  </div>
+</div>

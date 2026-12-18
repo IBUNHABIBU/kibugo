@@ -1,0 +1,25 @@
+<%# app/views/shared/_button.html.erb %>
+<%# locals: (text:, path: nil, method: :get, variant: :primary, size: :md, icon: nil, confirm: nil, disabled: false) %>
+
+<% classes = button_classes(variant: variant, size: size) %>
+
+<% if path %>
+  <% if method.to_sym == :get %>
+    <%= link_to path, class: classes do %>
+      <% if icon %><%= icon %><% end %>
+      <span><%= text %></span>
+    <% end %>
+  <% else %>
+    <%= button_to path, method: method, class: classes,
+          form: (confirm ? { data: { turbo_confirm: confirm } } : {}),
+          disabled: disabled do %>
+      <% if icon %><%= icon %><% end %>
+      <span><%= text %></span>
+    <% end %>
+  <% end %>
+<% else %>
+  <%= button_tag type: "submit", class: classes, disabled: disabled do %>
+    <% if icon %><%= icon %><% end %>
+    <span><%= text %></span>
+  <% end %>
+<% end %>
