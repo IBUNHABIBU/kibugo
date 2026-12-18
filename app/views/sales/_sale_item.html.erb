@@ -1,16 +1,31 @@
 <%# app/views/sales/_sale_item.html.erb %>
-<tr id="<%= dom_id(item) %>">
-  <td class="px-4 py-2"><%= item.variant.product.name %> — <%= item.variant.name %></td>
-  <td class="px-4 py-2"><%= item.quantity %> <%= item.variant.unit_label %></td>
-  <td class="px-4 py-2"><%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %></td>
-  <td class="px-4 py-2 font-medium"><%= number_to_currency(item.line_total, unit: "TZS ", precision: 0) %></td>
+<tr id="<%= dom_id(item) %>" class="hover:bg-slate-50 transition">
+  <td class="px-4 py-2">
+    <div class="font-medium text-slate-900"><%= item.variant.product.name %></div>
+    <div class="text-xs text-slate-500"><%= item.variant.name %></div>
+  </td>
+  <td class="px-4 py-2">
+    <%= form_with url: sale_sale_item_path(item.sale, item), method: :patch, local: false do |f| %>
+      <div class="flex items-center gap-1">
+        <%= number_field_tag "sale_item[quantity]", item.quantity,
+              step: "1", min: "0",
+              class: "w-20 rounded-md border border-slate-300 px-2 py-1 text-sm text-center focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none",
+              onchange: "this.form.requestSubmit()" %>
+        <span class="text-xs text-slate-500"><%= item.variant.unit_label %></span>
+      </div>
+    <% end %>
+  </td>
+  <td class="px-4 py-2 text-right text-slate-600">
+    <%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %>
+  </td>
+  <td class="px-4 py-2 text-right font-semibold text-slate-900">
+    <%= number_to_currency(item.line_total, unit: "TZS ", precision: 0) %>
+  </td>
   <td class="px-4 py-2 text-right">
-    <%= render "shared/button",
-      text: "Ondoa",
-      path: sale_sale_item_path(item.sale, item),
-      method: :delete,
-      variant: :danger,
-      size: :sm,
-      confirm: "Ondoa bidhaa hii?" %>
+    <%= button_to "Ondoa",
+          sale_sale_item_path(item.sale, item),
+          method: :delete,
+          form: { data: { turbo_confirm: "Ondoa?" } },
+          class: "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition" %>
   </td>
 </tr>

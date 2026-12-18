@@ -1,3 +1,8 @@
+<%# app/views/sales/update.turbo_stream.erb %>
 <%= turbo_stream.replace "sale_items" do %>
   <%= render "cart", sale: @sale %>
+<% end %>
+
+<%= turbo_stream.replace "complete_form" do %>
+  <%= render "complete_form", sale: @sale %>
 <% end %>

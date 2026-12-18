@@ -51,21 +51,59 @@ end
     @variants  = Variant.includes(:product).order("products.name, variants.name")
   end
 
-  def update
-    @sale_item = @sale.sale_items.build(sale_item_params)
+  # app/controllers/sales_controller.rb
+def update
+  variant_id = sale_item_params[:variant_id]
+  quantity   = sale_item_params[:quantity].to_d
+  unit_price = sale_item_params[:unit_price].to_d
 
-    if @sale_item.save
-      @sale.recalculate_total!
-      @sale.reload   # ← ongeza hii
+  variant = Variant.find(variant_id)
 
-      respond_to do |format|
-        format.turbo_stream
-        format.html { redirect_to edit_sale_path(@sale) }
+  # Angalia stock
+  if variant.stock_quantity < quantity
+    return respond_to do |format|
+      format.turbo_stream do
+        render turbo_stream: turbo_stream.replace(
+          "flash",
+          partial: "shared/flash_messages",
+          locals: { alert: "Stock haitoshi kwa #{variant.display_name}. Iliyopo: #{variant.stock_quantity}" }
+        )
       end
-    else
-      # ...
+      format.html { redirect_to edit_sale_path(@sale), alert: "Stock haitoshi." }
     end
   end
+
+  existing = @sale.sale_items.find_by(variant_id: variant_id)
+
+  if existing
+    new_quantity = existing.quantity + quantity
+    if variant.stock_quantity < new_quantity
+      return respond_to do |format|
+        format.turbo_stream do
+          render turbo_stream: turbo_stream.replace(
+            "flash",
+            partial: "shared/flash_messages",
+            locals: { alert: "Stock haitoshi. Una #{existing.quantity} kwenye cart, unaongeza #{quantity}. Stock iliyopo: #{variant.stock_quantity}" }
+          )
+        end
+        format.html { redirect_to edit_sale_path(@sale), alert: "Stock haitoshi." }
+      end
+    end
+    existing.update!(quantity: new_quantity, unit_price: unit_price)
+    @sale_item = existing
+  else
+    @sale_item = @sale.sale_items.build(sale_item_params)
+    @sale_item.save!
+  end
+
+  @sale.recalculate_total!
+  @sale.reload
+
+  respond_to do |format|
+    format.turbo_stream
+    format.html { redirect_to edit_sale_path(@sale) }
+  end
+end
 
   # Kamilisha sale
   # app/controllers/sales_controller.rb

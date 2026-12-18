@@ -1,89 +1,214 @@
 <%# app/views/home/_dashboard.html.erb %>
 <div class="space-y-6">
-  <%# Takwimu 3 %>
+
+  <%# Header %>
+  <div class="flex flex-col gap-1">
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">
+      <%= current_user.admin? ? "Dashboard" : "Dashboard yako" %>
+    </h1>
+    <p class="text-sm text-slate-500">
+      <%= current_user.admin? ? "Muhtasari wa duka lako" : "Muhtasari wa mauzo yako" %>
+    </p>
+  </div>
+
+  <%# Takwimu 3 — kadi za rangi %>
   <div class="grid gap-4 sm:grid-cols-3">
-    <div class="rounded-lg border border-gray-200 bg-white p-4">
-      <p class="text-xs uppercase text-gray-500">Mauzo ya leo</p>
-      <p class="mt-1 text-2xl font-semibold text-gray-900">
+    <%# Mauzo ya leo %>
+    <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Mauzo ya leo</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
         <%= number_to_currency(today_revenue, unit: "TZS ", precision: 0) %>
       </p>
     </div>
-    <div class="rounded-lg border border-gray-200 bg-white p-4">
-      <p class="text-xs uppercase text-gray-500">Bidhaa zilizouzwa</p>
-      <p class="mt-1 text-2xl font-semibold text-gray-900"><%= today_items.to_i %></p>
+
+    <%# Bidhaa zilizouzwa %>
+    <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+        </svg>
+      </div>
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Bidhaa zilizouzwa</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900"><%= today_items.to_i %></p>
     </div>
-    <div class="rounded-lg border border-gray-200 bg-white p-4">
-      <p class="text-xs uppercase text-gray-500">Matumizi ya leo</p>
-      <p class="mt-1 text-2xl font-semibold text-gray-900">
+
+    <%# Matumizi ya leo %>
+    <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      </div>
+      <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Matumizi ya leo</p>
+      <p class="mt-2 text-2xl font-bold text-slate-900">
         <%= number_to_currency(today_expenses, unit: "TZS ", precision: 0) %>
       </p>
     </div>
   </div>
 
-  <%# Low stock %>
-  <div class="rounded-lg border border-gray-200 bg-white">
-    <div class="border-b border-gray-100 px-4 py-3">
-      <h2 class="text-sm font-semibold text-gray-900">Bidhaa zinazoisha</h2>
-    </div>
-    <% if low_stock_variants.any? %>
-      <table class="min-w-full divide-y divide-gray-100 text-sm">
-        <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
-          <tr>
-            <th class="px-4 py-2">Bidhaa</th>
-            <th class="px-4 py-2">Stock</th>
-            <th class="px-4 py-2">Kiwango</th>
-            <th class="px-4 py-2"></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          <% low_stock_variants.each do |v| %>
-            <tr>
-              <td class="px-4 py-2 font-medium text-gray-900"><%= v.product.name %> — <%= v.name %></td>
-              <td class="px-4 py-2 text-red-600 font-semibold"><%= v.formatted_stock %></td>
-              <td class="px-4 py-2 text-gray-500"><%= v.low_stock_threshold %></td>
-              <td class="px-4 py-2 text-right">
-                <%= link_to "Ongeza stock", edit_product_path(v.product), class: "text-indigo-600 text-xs hover:underline" %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    <% else %>
-      <p class="px-4 py-6 text-center text-sm text-gray-500">Hakuna bidhaa zinazoisha.</p>
+  <%# Quick actions %>
+  <div class="flex flex-wrap gap-2">
+    <%= link_to new_sale_path,
+          class: "inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition" do %>
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Mauzo mapya
+    <% end %>
+    <%= link_to new_product_path,
+          class: "inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 transition" do %>
+      <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Ongeza bidhaa
     <% end %>
   </div>
 
-  <%# Mauzo ya hivi karibuni %>
-  <div class="rounded-lg border border-gray-200 bg-white">
-    <div class="border-b border-gray-100 px-4 py-3 flex items-center justify-between">
-      <h2 class="text-sm font-semibold text-gray-900">Mauzo ya hivi karibuni</h2>
-      <%= link_to "Ona yote", sales_path, class: "text-xs text-indigo-600 hover:underline" %>
+  <%# Low stock %>
+  <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50 text-red-600">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazoisha</h2>
+      </div>
+      <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-semibold text-red-700">
+        <%= low_stock_variants.size %>
+      </span>
     </div>
-    <% if recent_sales.any? %>
-      <table class="min-w-full divide-y divide-gray-100 text-sm">
-        <thead class="bg-gray-50 text-left text-xs uppercase text-gray-500">
-          <tr>
-            <th class="px-4 py-2">#</th>
-            <th class="px-4 py-2">Tarehe</th>
-            <th class="px-4 py-2">Malipo</th>
-            <th class="px-4 py-2 text-right">Jumla</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-50">
-          <% recent_sales.each do |sale| %>
-            <tr class="hover:bg-gray-50">
-              <td class="px-4 py-2 font-medium text-gray-900">
-                <%= link_to "##{sale.id}", sale_path(sale), class: "hover:text-indigo-600" %>
-              </td>
-              <td class="px-4 py-2 text-gray-600"><%= sale.created_at.strftime("%d/%m/%Y %H:%M") %></td>
-              <td class="px-4 py-2 capitalize text-gray-600"><%= sale.payment_method.humanize %></td>
-              <td class="px-4 py-2 text-right font-semibold"><%= number_to_currency(sale.total, unit: "TZS ", precision: 0) %></td>
+
+    <% if low_stock_variants.any? %>
+      <div class="overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-100 text-sm">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Bidhaa</th>
+              <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Stock</th>
+              <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Kiwango</th>
+              <th class="px-5 py-2.5"></th>
             </tr>
-          <% end %>
-        </tbody>
-      </table>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% low_stock_variants.each do |v| %>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-5 py-3">
+                  <div class="font-medium text-slate-900"><%= v.product.name %></div>
+                  <div class="text-xs text-slate-500"><%= v.name %></div>
+                </td>
+                <td class="px-5 py-3 text-right">
+                  <span class="font-semibold text-red-600"><%= v.formatted_stock %></span>
+                </td>
+                <td class="px-5 py-3 text-right text-slate-500"><%= v.low_stock_threshold %></td>
+                <td class="px-5 py-3 text-right">
+                  <%= link_to edit_product_path(v.product),
+                        class: "inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition" do %>
+                    Ongeza stock
+                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
     <% else %>
-      <p class="px-4 py-6 text-center text-sm text-gray-500">Hakuna mauzo bado.</p>
+      <div class="px-5 py-10 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <p class="mt-3 text-sm font-medium text-slate-900">Hakuna bidhaa zinazoisha</p>
+        <p class="mt-1 text-sm text-slate-500">Stock yote iko sawa</p>
+      </div>
     <% end %>
   </div>
+
+  <%# Recent sales %>
+  <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+      <div class="flex items-center gap-2">
+        <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <h2 class="text-sm font-semibold text-slate-900">Mauzo ya hivi karibuni</h2>
+      </div>
+      <%= link_to sales_path,
+            class: "inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700" do %>
+        Ona yote
+        <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+        </svg>
+      <% end %>
+    </div>
+
+    <% if recent_sales.any? %>
+      <div class="overflow-hidden">
+        <table class="min-w-full divide-y divide-slate-100 text-sm">
+          <thead class="bg-slate-50">
+            <tr>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">#</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Tarehe</th>
+              <th class="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Malipo</th>
+              <th class="px-5 py-2.5 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Jumla</th>
+              <th class="px-5 py-2.5"></th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <% recent_sales.each do |sale| %>
+              <tr class="hover:bg-slate-50 transition">
+                <td class="px-5 py-3">
+                  <span class="font-mono text-sm font-semibold text-slate-900">#<%= sale.id %></span>
+                </td>
+                <td class="px-5 py-3 text-slate-600">
+                  <%= sale.created_at.strftime("%d/%m/%Y") %>
+                  <span class="text-xs text-slate-400"><%= sale.created_at.strftime("%H:%M") %></span>
+                </td>
+                <td class="px-5 py-3">
+                  <span class="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700 capitalize">
+                    <%= sale.payment_method.humanize %>
+                  </span>
+                </td>
+                <td class="px-5 py-3 text-right font-semibold text-slate-900">
+                  <%= number_to_currency(sale.total, unit: "TZS ", precision: 0) %>
+                </td>
+                <td class="px-5 py-3 text-right">
+                  <%= link_to sale_path(sale),
+                        class: "inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition" do %>
+                    Ona
+                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="px-5 py-10 text-center">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+        </div>
+        <p class="mt-3 text-sm font-medium text-slate-900">Hakuna mauzo bado</p>
+        <p class="mt-1 text-sm text-slate-500">Anza kuuza kwa kubonyeza "Mauzo mapya"</p>
+      </div>
+    <% end %>
+  </div>
+
 </div>
