@@ -212,3 +212,15 @@
   </div>
 
 </div>
+
+<%# Graph ya mauzo kwa siku %>
+<div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+  <h2 class="mb-4 text-sm font-semibold text-slate-900">Mauzo kwa siku (wiki hii)</h2>
+  <%= line_chart @sales_by_day,
+        colors: ["#4f46e5"],
+        height: "200px",
+        library: {
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        } %>
+</div>

@@ -19,5 +19,17 @@ class HomeController < ApplicationController
                                     .limit(10)
       @recent_sales = @today_sales.recent.limit(5)
     end
+    # Dashboard
+if current_user.admin?
+  @sales_by_day = Sale.completed.where(created_at: 7.days.ago..Time.current)
+                                .group("DATE(created_at)")
+                                .sum(:total)
+                                .transform_keys { |d| d.strftime("%d/%m") }
+else
+  @sales_by_day = current_user.sales.completed.where(created_at: 7.days.ago..Time.current)
+                                .group("DATE(created_at)")
+                                .sum(:total)
+                                .transform_keys { |d| d.strftime("%d/%m") }
+end
   end
 end

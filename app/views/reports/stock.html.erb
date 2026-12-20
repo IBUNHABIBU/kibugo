@@ -1,48 +1,73 @@
-<%# app/views/reports/profit.html.erb %>
+<%# app/views/reports/stock.html.erb %>
 <div class="min-h-screen bg-slate-50 py-8">
-  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
     <div class="mb-6">
-      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ripoti ya Faida</h1>
-      <p class="mt-1 text-sm text-slate-500"><%= @from.strftime("%d/%m/%Y") %> — <%= @to.strftime("%d/%m/%Y") %></p>
+      <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ripoti ya Stock</h1>
+      <p class="mt-1 text-sm text-slate-500">Hali ya stock ya duka kwa sasa</p>
     </div>
 
-    <%# Filters %>
-    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <%= form_with url: profit_reports_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-3" do %>
-        <%= date_field_tag :from, @from, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= date_field_tag :to, @to, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= submit_tag "Filter", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer" %>
-      <% end %>
-    </div>
-
-    <%# P&L Card %>
-    <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-      <div class="divide-y divide-slate-100">
-        <div class="flex items-center justify-between px-6 py-4">
-          <p class="text-sm font-medium text-slate-600">Mauzo (Revenue)</p>
-          <p class="text-lg font-semibold text-slate-900"><%= number_to_currency(@total_revenue, unit: "TZS ", precision: 0) %></p>
-        </div>
-        <div class="flex items-center justify-between px-6 py-4">
-          <p class="text-sm font-medium text-slate-600">Gharama ya bidhaa (COGS)</p>
-          <p class="text-lg font-semibold text-red-600">- <%= number_to_currency(@total_cogs, unit: "TZS ", precision: 0) %></p>
-        </div>
-        <div class="flex items-center justify-between bg-slate-50 px-6 py-4">
-          <p class="text-sm font-semibold text-slate-900">Faida ghafi (Gross Profit)</p>
-          <p class="text-lg font-bold text-slate-900"><%= number_to_currency(@gross_profit, unit: "TZS ", precision: 0) %></p>
-        </div>
-        <div class="flex items-center justify-between px-6 py-4">
-          <p class="text-sm font-medium text-slate-600">Matumizi (Expenses)</p>
-          <p class="text-lg font-semibold text-red-600">- <%= number_to_currency(@total_expenses, unit: "TZS ", precision: 0) %></p>
-        </div>
-        <div class="flex items-center justify-between bg-emerald-50 px-6 py-4">
-          <p class="text-base font-bold text-slate-900">Faida halisi (Net Profit)</p>
-          <p class="text-2xl font-bold <%= @net_profit >= 0 ? 'text-emerald-700' : 'text-red-700' %>">
-            <%= number_to_currency(@net_profit, unit: "TZS ", precision: 0) %>
-          </p>
-        </div>
+    <%# Takwimu 3 %>
+    <div class="mb-6 grid gap-4 sm:grid-cols-3">
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Thamani ya stock</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900"><%= number_to_currency(@total_stock_value, unit: "TZS ", precision: 0) %></p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Bidhaa (Products)</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900"><%= @total_products %></p>
+      </div>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Variants</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900"><%= @total_variants %></p>
       </div>
     </div>
 
-  </div>
+    <%# Low stock %>
+    <div class="rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="border-b border-slate-100 px-5 py-4">
+        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazoisha (<%= @low_stock.size %>)</h2>
+      </div>
+      <% if @low_stock.any? %>
+        <div class="overflow-hidden">
+          <table class="min-w-full divide-y divide-slate-200 text-sm">
+            <thead class="bg-slate-50">
+              <tr>
+                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Bidhaa</th>
+                <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Variant</th>
+                <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Stock</th>
+                <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Kiwango</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <% @low_stock.each do |v| %>
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="px-5 py-3 font-medium text-slate-900"><%= v.product.name %></td>
+                  <td class="px-5 py-3 text-slate-600"><%= v.name %></td>
+                  <td class="px-5 py-3 text-right font-semibold text-red-600"><%= v.formatted_stock %></td>
+                  <td class="px-5 py-3 text-right text-slate-500"><%= v.low_stock_threshold %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      <% else %>
+        <p class="px-5 py-8 text-center text-sm text-slate-500">Hakuna bidhaa zinazoisha.</p>
+      <% end %>
+    </div>
+
+  <%# Graph %>
+<div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+  <h2 class="mb-4 text-sm font-semibold text-slate-900">Thamani ya stock kwa category</h2>
+  <%= bar_chart @stock_by_category,
+        colors: ["#4f46e5"],
+        height: "260px",
+        library: {
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true } }
+        } %>
 </div>
+</div>
+
+
+  </div>

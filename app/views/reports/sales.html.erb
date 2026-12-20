@@ -35,10 +35,57 @@
       </div>
     </div>
 
-    <%# Mauzo kwa bidhaa %>
+    <%# Graphs %>
+    <div class="mb-6 grid gap-4 lg:grid-cols-2">
+      <%# Mauzo kwa siku (line chart) %>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 text-sm font-semibold text-slate-900">Mauzo kwa siku</h2>
+        <%= line_chart @sales_by_day,
+              colors: ["#4f46e5"],
+              height: "260px",
+              library: {
+                plugins: {
+                  legend: { display: false }
+                },
+                scales: {
+                  y: { beginAtZero: true }
+                }
+              } %>
+      </div>
+
+      <%# Mauzo kwa category (pie chart) %>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 class="mb-4 text-sm font-semibold text-slate-900">Mauzo kwa category</h2>
+        <%= pie_chart @sales_by_category,
+              colors: ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"],
+              height: "260px",
+              donut: true,
+              library: {
+                plugins: {
+                  legend: { position: "bottom" }
+                }
+              } %>
+      </div>
+    </div>
+
+    <%# Mauzo kwa bidhaa (bar chart) %>
+    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi</h2>
+      <%= bar_chart @sales_by_product.map { |r| ["#{r.product_name} — #{r.variant_name}", r.total_revenue.to_f] }.to_h,
+            colors: ["#4f46e5"],
+            height: "320px",
+            library: {
+              plugins: {
+                legend: { display: false }
+              },
+              indexAxis: "y"
+            } %>
+    </div>
+
+    <%# Mauzo kwa bidhaa (table) %>
     <div class="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-5 py-4">
-        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi</h2>
+        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi (top 10)</h2>
       </div>
       <div class="overflow-hidden">
         <table class="min-w-full divide-y divide-slate-200 text-sm">

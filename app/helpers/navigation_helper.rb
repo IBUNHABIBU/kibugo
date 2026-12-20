@@ -9,7 +9,7 @@ module NavigationHelper
     { label: "Expenses",   path: :expenses_path,   icon: :expenses,   rule: ->(_u) { true } },
     { label: "Sales",      path: :sales_path,      icon: :sales,      rule: ->(_u) { true } },
   { label: "Purchases",  path: :purchases_path,  icon: :purchases,  rule: ->(_u) { true } },
-    { label: "Reports",    path: :root_path,       icon: :reports,    rule: ->(u) { u&.admin? } }
+    { label: "Reports",    path: :reports_path,       icon: :reports,    rule: ->(u) { u&.admin? } }
   ].freeze
 
   def navigation_items
