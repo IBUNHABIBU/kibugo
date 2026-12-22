@@ -55,23 +55,22 @@
 
       <div class="flex flex-1 flex-col min-w-0">
         <%# Mobile top bar %>
-        <header class="grid h-14 grid-cols-3 items-center border-b border-gray-200 bg-white px-4 lg:hidden">
-          <button type="button"
-                  data-action="click->sidebar#open"
-                  class="justify-self-start rounded-md p-2 text-gray-700 hover:bg-gray-100">
-                
-            <i class="bi bi-list text-2xl"></i>
-          </button>
-          <span class="justify-self-center font-semibold text-gray-900">Kibugo</span>
-          <span></span>
-        </header>
+        <%# Mobile top bar %>
+      <header class="flex h-14 items-center justify-between border-b border-gray-200 bg-white px-4 lg:hidden">
+        <button type="button" data-action="click->sidebar#open" class="...">
+         <%= heroicon "bars-3", variant: :outline, options: { class: "h-6 w-6" } %>
+        </button>
+        <span class="font-semibold text-gray-900">Pagae</span>
+        <span class="w-9"></span>
+      </header>
 
         <%= turbo_frame_tag "flash" do %>
           <%= render "shared/flash_messages" %>
         <% end %>
 
         <main class="container mx-auto flex-1 px-4 py-8"><%= yield %></main>
-        <%= render "shared/footer" %>
+         <%= render "shared/bottom_nav" if user_signed_in? %>
+        <%#= render "shared/footer" %>
       </div>
     </div>
 
@@ -80,7 +79,7 @@
       <div data-action="click->sidebar#close" class="absolute inset-0 bg-black/50"></div>
       <aside class="relative flex h-full w-64 flex-col bg-gray-900 shadow-xl">
         <div class="flex h-16 items-center justify-between border-b border-gray-800 px-6">
-          <span class="text-lg font-semibold text-white">Kibugo</span>
+          <span class="text-lg font-semibold text-white">Pagae</span>
           <button type="button"
                   data-action="click->sidebar#close"
                   class="rounded-md p-1 text-gray-400 hover:bg-gray-800 hover:text-white">

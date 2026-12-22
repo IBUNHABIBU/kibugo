@@ -1,31 +1,38 @@
 <%# app/views/sales/_sale_item.html.erb %>
-<tr id="<%= dom_id(item) %>" class="hover:bg-slate-50 transition">
-  <td class="px-4 py-2">
-    <div class="font-medium text-slate-900"><%= item.variant.product.name %></div>
-    <div class="text-xs text-slate-500"><%= item.variant.name %></div>
-  </td>
-  <td class="px-4 py-2">
+<div id="<%= dom_id(item) %>" class="flex items-center gap-3 px-4 py-3">
+  <%# Product info %>
+  <div class="min-w-0 flex-1">
+    <p class="truncate font-semibold text-slate-900"><%= item.variant.product.name %></p>
+    <p class="truncate text-xs text-slate-500"><%= item.variant.name %></p>
+    <p class="mt-1 text-xs text-slate-500">
+      <%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %> / <%= item.variant.unit_label %>
+    </p>
+  </div>
+
+  <%# Quantity + total %>
+  <div class="text-right">
     <%= form_with url: sale_sale_item_path(item.sale, item), method: :patch, local: false do |f| %>
       <div class="flex items-center gap-1">
         <%= number_field_tag "sale_item[quantity]", item.quantity,
-              step: "1", min: "0",
-              class: "w-20 rounded-md border border-slate-300 px-2 py-1 text-sm text-center focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none",
+              step: "0.01", min: "0.01",
+              max: item.variant.stock_quantity,
+              class: "w-16 rounded-lg border border-slate-300 px-2 py-1.5 text-center text-sm font-semibold text-slate-900 focus:border-indigo-500 focus:outline-none",
               onchange: "this.form.requestSubmit()" %>
         <span class="text-xs text-slate-500"><%= item.variant.unit_label %></span>
       </div>
     <% end %>
-  </td>
-  <td class="px-4 py-2 text-right text-slate-600">
-    <%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %>
-  </td>
-  <td class="px-4 py-2 text-right font-semibold text-slate-900">
-    <%= number_to_currency(item.line_total, unit: "TZS ", precision: 0) %>
-  </td>
-  <td class="px-4 py-2 text-right">
-    <%= button_to "Ondoa",
-          sale_sale_item_path(item.sale, item),
-          method: :delete,
-          form: { data: { turbo_confirm: "Ondoa?" } },
-          class: "inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50 transition" %>
-  </td>
-</tr>
+    <p class="mt-1 text-sm font-bold text-slate-900">
+      <%= number_to_currency(item.line_total, unit: "TZS ", precision: 0) %>
+    </p>
+  </div>
+
+  <%# Remove button %>
+  <%= button_to sale_sale_item_path(item.sale, item),
+        method: :delete,
+        form: { data: { turbo_confirm: "Ondoa?" } },
+        class: "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-red-600 hover:bg-red-50 active:scale-95 transition" do %>
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+    </svg>
+  <% end %>
+</div>
