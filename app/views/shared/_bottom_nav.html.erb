@@ -1,0 +1,39 @@
+<%# app/views/shared/_bottom_nav.html.erb %>
+<nav class="fixed bottom-0 left-0 right-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-lg lg:hidden">
+  <div class="grid grid-cols-5">
+    <%= link_to root_path, class: "flex flex-col items-center gap-1 py-2.5 #{current_page?(root_path) ? 'text-indigo-600' : 'text-slate-500'}" do %>
+      <%= heroicon("home", variant: :outline, options: { class: "h-5 w-5" }) %>
+      <span class="text-[10px] font-medium">Home</span>
+    <% end %>
+
+    <%= link_to sales_path, class: "flex flex-col items-center gap-1 py-2.5 #{request.path.start_with?('/sales') ? 'text-indigo-600' : 'text-slate-500'}" do %>
+      <%= heroicon("shopping-cart", variant: :outline, options: { class: "h-5 w-5" }) %>
+      <span class="text-[10px] font-medium">Sales</span>
+    <% end %>
+
+    <%= link_to new_sale_path, class: "flex flex-col items-center gap-1 py-2.5" do %>
+      <span class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-600 text-white shadow-lg">
+        <%= heroicon("plus", variant: :outline, options: { class: "h-6 w-6" }) %>
+      </span>
+    <% end %>
+
+    <%= link_to products_path, class: "flex flex-col items-center gap-1 py-2.5 #{request.path.start_with?('/products') ? 'text-indigo-600' : 'text-slate-500'}" do %>
+      <%= heroicon("cube", variant: :outline, options: { class: "h-5 w-5" }) %>
+      <span class="text-[10px] font-medium">Products</span>
+    <% end %>
+
+    <% if current_user.admin? %>
+      <%= link_to reports_path, class: "flex flex-col items-center gap-1 py-2.5 #{request.path.start_with?('/reports') ? 'text-indigo-600' : 'text-slate-500'}" do %>
+        <%= heroicon("chart-bar", variant: :outline, options: { class: "h-5 w-5" }) %>
+        <span class="text-[10px] font-medium">Reports</span>
+      <% end %>
+    <% else %>
+      <%= link_to sales_path, class: "flex flex-col items-center gap-1 py-2.5 text-slate-500" do %>
+        <%= heroicon("user", variant: :outline, options: { class: "h-5 w-5" }) %>
+        <span class="text-[10px] font-medium">Profile</span>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="h-[env(safe-area-inset-bottom)]"></div>
+</nav>
