@@ -7,7 +7,7 @@ admin = User.find_or_create_by!(email: "admin@tour.com") do |u|
   u.password = "123"
   u.password_confirmation = "123"
   u.first_name = "Admin"
-  u.last_name = "Tour"
+  u.last_name = "Kibugo
   u.confirmed_at = Time.current
 end
 
