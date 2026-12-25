@@ -123,7 +123,7 @@ end
   end
 
   def full_title(page_title = "")
-   base_title = "Veefix bonding"
+   base_title = "Pagae shop"
     if page_title.empty?
       base_title
     else
