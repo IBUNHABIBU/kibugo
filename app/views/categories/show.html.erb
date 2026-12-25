@@ -1,15 +1,142 @@
-<% content_for :title, "Showing category" %>
+<%# app/views/categories/show.html.erb %>
+<% content_for :title, @category.name %>
 
-<div class="md:w-2/3 w-full">
-  <% if notice.present? %>
-    <p class="py-2 px-3 bg-green-50 mb-5 text-green-500 font-medium rounded-md inline-block" id="notice"><%= notice %></p>
-  <% end %>
+<div class="min-h-screen bg-slate-50 py-8">
+  <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
 
-  <h1 class="font-bold text-4xl">Showing category</h1>
+    <%# Flash notice %>
+    <% if notice.present? %>
+      <div class="mb-6 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" id="notice">
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <%= notice %>
+      </div>
+    <% end %>
 
-  <%= render @category %>
+    <%# Back link %>
+    <div class="mb-6">
+      <%= link_to categories_path, class: "inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition" do %>
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+        Rudi kwenye categories
+      <% end %>
+    </div>
 
-  <%= link_to "Edit this category", edit_category_path(@category), class: "w-full sm:w-auto text-center rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <%= link_to "Back to categories", categories_path, class: "w-full sm:w-auto text-center mt-2 sm:mt-0 sm:ml-2 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-50 inline-block font-medium" %>
-  <%= button_to "Destroy this category", @category, method: :delete, form_class: "sm:inline-block mt-2 sm:mt-0 sm:ml-2", class: "w-full rounded-md px-3.5 py-2.5 text-white bg-red-600 hover:bg-red-500 font-medium cursor-pointer", data: { turbo_confirm: "Are you sure?" } %>
+    <%# Header card %>
+    <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div class="bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-6 text-white sm:px-8">
+        <div class="flex items-start justify-between">
+          <div class="flex items-center gap-4">
+            <div class="flex h-12 w-12 items-center justify-center rounded-xl bg-white/20 backdrop-blur">
+              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+              </svg>
+            </div>
+            <div>
+              <p class="text-xs font-medium uppercase tracking-wider text-indigo-100">Category</p>
+              <h1 class="mt-0.5 text-2xl font-bold tracking-tight"><%= @category.name %></h1>
+            </div>
+          </div>
+          <span class="inline-flex items-center rounded-full bg-white/20 px-3 py-1 text-xs font-semibold backdrop-blur">
+            <%= @category.products.count %> bidhaa
+          </span>
+        </div>
+      </div>
+
+      <%# Meta %>
+      <div class="divide-y divide-slate-100">
+        <div class="flex items-center justify-between px-6 py-4 sm:px-8">
+          <span class="text-sm font-medium text-slate-500">Jina</span>
+          <span class="text-sm font-semibold text-slate-900"><%= @category.name %></span>
+        </div>
+        <div class="flex items-center justify-between px-6 py-4 sm:px-8">
+          <span class="text-sm font-medium text-slate-500">Slug</span>
+          <span class="font-mono text-sm text-slate-700"><%= @category.slug %></span>
+        </div>
+        <div class="flex items-start justify-between px-6 py-4 sm:px-8">
+          <span class="text-sm font-medium text-slate-500">Maelezo</span>
+          <span class="max-w-md text-right text-sm text-slate-700">
+            <%= @category.description.presence || "—" %>
+          </span>
+        </div>
+        <div class="flex items-center justify-between px-6 py-4 sm:px-8">
+          <span class="text-sm font-medium text-slate-500">Imeundwa</span>
+          <span class="text-sm text-slate-700"><%= @category.created_at.strftime("%d/%m/%Y") %></span>
+        </div>
+      </div>
+    </div>
+
+    <%# Products in category %>
+    <div class="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+        <div class="flex items-center gap-2">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <h2 class="text-sm font-semibold text-slate-900">Bidhaa kwenye category hii</h2>
+        </div>
+        <%= link_to new_product_path,
+              class: "inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700" do %>
+          Ongeza bidhaa
+          <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        <% end %>
+      </div>
+
+      <% if @category.products.any? %>
+        <div class="divide-y divide-slate-100">
+          <% @category.products.includes(:variants).each do |product| %>
+            <%= link_to product_path(product), class: "flex items-center justify-between px-5 py-3 hover:bg-slate-50 transition" do %>
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-semibold text-slate-900"><%= product.name %></p>
+                <p class="truncate text-xs text-slate-500">
+                  <%= product.brand.presence || "—" %> · <%= product.variants.count %> variants
+                </p>
+              </div>
+              <svg class="h-4 w-4 shrink-0 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+            <% end %>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="px-5 py-10 text-center">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400">
+            <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+            </svg>
+          </div>
+          <p class="mt-3 text-sm font-medium text-slate-900">Hakuna bidhaa bado</p>
+          <p class="mt-1 text-sm text-slate-500">Anza kuongeza bidhaa kwenye category hii</p>
+        </div>
+      <% end %>
+    </div>
+
+    <%# Actions %>
+    <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <%= link_to edit_category_path(@category),
+            class: "inline-flex items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition min-h-[44px]" do %>
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+        </svg>
+        Badilisha
+      <% end %>
+
+      <%= button_to @category,
+            method: :delete,
+            form: { data: { turbo_confirm: "Futa category hii?" } },
+            class: "inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 transition min-h-[44px] cursor-pointer" do %>
+        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        Futa
+      <% end %>
+    </div>
+
+  </div>
 </div>
