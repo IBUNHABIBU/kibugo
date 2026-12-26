@@ -4,32 +4,25 @@ class SalesController < ApplicationController
   before_action :set_sale, only: %i[show edit update destroy complete]
   before_action :ensure_draft, only: %i[edit update]
 
-  # app/controllers/sales_controller.rb
+# app/controllers/sales_controller.rb
 def index
-  @sales = if current_user.admin?
-    Sale.completed
-  else
-    current_user.sales.completed
-  end
+  base = current_user.admin? ? Sale : current_user.sales
+  @sales = base.completed.includes(:user, :sale_items)
 
   # Filters
+  if params[:q].present?
+    @sales = @sales.where("sales.id::text ILIKE :q", q: "%#{params[:q]}%")
+  end
   @sales = @sales.where("sales.created_at >= ?", params[:from]) if params[:from].present?
   @sales = @sales.where("sales.created_at <= ?", params[:to]) if params[:to].present?
   @sales = @sales.where(payment_method: params[:payment_method]) if params[:payment_method].present?
-  @sales = @sales.where(user_id: params[:user_id]) if params[:user_id].present? && current_user.admin?
 
-  # Summary
-  if current_user.admin?
-    @today_revenue   = Sale.completed.today.sum(:total)
-    @week_revenue    = Sale.completed.where("created_at >= ?", 1.week.ago).sum(:total)
-    @month_revenue   = Sale.completed.where("created_at >= ?", 1.month.ago).sum(:total)
-  else
-    @today_revenue   = current_user.sales.completed.today.sum(:total)
-    @week_revenue    = current_user.sales.completed.where("created_at >= ?", 1.week.ago).sum(:total)
-    @month_revenue   = current_user.sales.completed.where("created_at >= ?", 1.month.ago).sum(:total)
-  end
+  # Summary (based on filters, not all time)
+  @today_revenue = current_user.admin? ? Sale.completed.today.sum(:total) : current_user.sales.completed.today.sum(:total)
+  @week_revenue  = current_user.admin? ? Sale.completed.where("created_at >= ?", 1.week.ago).sum(:total) : current_user.sales.completed.where("created_at >= ?", 1.week.ago).sum(:total)
+  @month_revenue = current_user.admin? ? Sale.completed.where("created_at >= ?", 1.month.ago).sum(:total) : current_user.sales.completed.where("created_at >= ?", 1.month.ago).sum(:total)
 
-  @sales = @sales.recent.includes(:user, :sale_items).limit(100)
+  @sales = @sales.recent.limit(100)
 end
 
   # app/controllers/sales_controller.rb
