@@ -1,0 +1,55 @@
+<%# app/views/shared/_date_filter.html.erb %>
+<%# locals: (url:, from:, to:, preset: nil, quarter: nil, month: nil, year: nil) %>
+
+<%= form_with url: url, method: :get, local: true, class: "grid gap-3 sm:grid-cols-6" do %>
+  <%= hidden_field_tag :preset, "" %>
+
+  <%# Presets (leo, wiki, mwezi, robo, mwaka) %>
+  <%= select_tag :preset,
+        options_for_select(
+          date_filter_presets.map { |key, p| [p[:label], key] },
+          preset
+        ),
+        { include_blank: "Chagua kipindi...",
+          class: "sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" } %>
+
+  <%# Quarter %>
+  <%= select_tag :quarter,
+        options_for_select(
+          [["Q1", "q1"], ["Q2", "q2"], ["Q3", "q3"], ["Q4", "q4"]],
+          quarter
+        ),
+        { include_blank: "Robo...",
+          class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" } %>
+
+  <%# Month %>
+  <%= select_tag :month,
+        options_for_select(
+          Date::MONTHNAMES[1..12].each_with_index.map { |name, i| [name, i + 1] },
+          month
+        ),
+        { include_blank: "Mwezi...",
+          class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" } %>
+
+  <%# Year %>
+  <%= select_tag :year,
+        options_for_select(
+          (Date.current.year - 3..Date.current.year).to_a.reverse,
+          year || Date.current.year
+        ),
+        { include_blank: "Mwaka...",
+          class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" } %>
+
+  <%# Custom range %>
+  <%= date_field_tag :from, from,
+        class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+  <%= date_field_tag :to, to,
+        class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+
+  <div class="sm:col-span-6 flex justify-end gap-2">
+    <%= link_to "Reset", url,
+          class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition min-h-[44px]" %>
+    <%= submit_tag "Filter",
+          class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer min-h-[44px]" %>
+  </div>
+<% end %>
