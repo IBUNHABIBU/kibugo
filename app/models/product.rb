@@ -16,4 +16,8 @@ class Product < ApplicationRecord
   def low_stock?
     variants.any?(&:low_stock?)
   end
+
+   def total_stock
+    variants.sum(&:stock_quantity)
+  end
 end

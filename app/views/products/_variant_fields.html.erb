@@ -18,17 +18,17 @@
   </div>
   <div>
     <%= f.label :cost_price, "Cost", class: "block text-xs font-medium text-gray-600" %>
-    <%= f.number_field :cost_price, step: "0.01",
+    <%= f.number_field :cost_price, step: "100",
           class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
   </div>
   <div>
     <%= f.label :sell_price, "Sell", class: "block text-xs font-medium text-gray-600" %>
-    <%= f.number_field :sell_price, step: "0.01",
+    <%= f.number_field :sell_price, step: "100",
           class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
   </div>
   <div>
     <%= f.label :stock_quantity, "Stock", class: "block text-xs font-medium text-gray-600" %>
-    <%= f.number_field :stock_quantity, step: "0.01",
+    <%= f.number_field :stock_quantity, step: "1",
           class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
   </div>
 </div>
