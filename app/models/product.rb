@@ -13,4 +13,7 @@ class Product < ApplicationRecord
   }
 
   scope :by_category, ->(id) { where(category_id: id) if id.present? }
+  def low_stock?
+    variants.any?(&:low_stock?)
+  end
 end
