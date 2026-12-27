@@ -65,28 +65,31 @@ class HomeController < ApplicationController
     end
   end
 
-  def build_chart_data(sales, filter)
-    days = (filter[:from]..filter[:to]).to_a
+  # app/controllers/home_controller.rb — build_chart_data
+# app/controllers/home_controller.rb
+def build_chart_data(sales, filter)
+  days = (filter[:from]..filter[:to]).to_a
 
-    if days.size <= 31
-      sales_by_day = sales.group("DATE(created_at)").sum(:total)
-      expenses_by_day = current_user.admin? ? Expense.where(date: filter[:from]..filter[:to]).group(:date).sum(:amount) : {}
+  if days.size <= 31
+    sales_by_day = sales.group("DATE(sales.created_at)::date").sum(:total)
+    expenses_by_day = current_user.admin? ? Expense.where(date: filter[:from]..filter[:to]).group(:date).sum(:amount) : {}
 
-      {
-        labels: days.map { |d| d.strftime("%d/%m") },
-        sales:  days.map { |d| sales_by_day[d] || 0 },
-        expenses: days.map { |d| expenses_by_day[d] || 0 }
-      }
-    else
-      sales_by_month = sales.group("DATE_TRUNC('month', created_at)").sum(:total)
-      expenses_by_month = current_user.admin? ? Expense.where(date: filter[:from]..filter[:to]).group("DATE_TRUNC('month', date)").sum(:amount) : {}
+    {
+      labels: days.map { |d| d.strftime("%d/%m") },
+      sales:  days.map { |d| sales_by_day[d] || 0 },
+      expenses: days.map { |d| expenses_by_day[d] || 0 }
+    }
+  else
+    sales_by_month = sales.group("DATE_TRUNC('month', sales.created_at)::date").sum(:total)
+    expenses_by_month = current_user.admin? ? Expense.where(date: filter[:from]..filter[:to]).group("DATE_TRUNC('month', date)::date").sum(:amount) : {}
 
-      months = (filter[:from].beginning_of_month..filter[:to].beginning_of_month).to_a
-      {
-        labels: months.map { |m| m.strftime("%b %Y") },
-        sales:  months.map { |m| sales_by_month[m] || 0 },
-        expenses: months.map { |m| expenses_by_month[m] || 0 }
-      }
-    end
+    months = (filter[:from].beginning_of_month..filter[:to].beginning_of_month).to_a
+    {
+      labels: months.map { |m| m.strftime("%b %Y") },
+      sales:  months.map { |m| sales_by_month[m] || 0 },
+      expenses: months.map { |m| expenses_by_month[m] || 0 }
+    }
   end
+end
+
 end
