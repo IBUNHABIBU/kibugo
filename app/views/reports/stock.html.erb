@@ -2,6 +2,7 @@
 <div class="min-h-screen bg-slate-50 py-8">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
+    <%# Header %>
     <div class="mb-6">
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ripoti ya Stock</h1>
       <p class="mt-1 text-sm text-slate-500">Hali ya stock ya duka kwa sasa</p>
@@ -11,7 +12,9 @@
     <div class="mb-6 grid gap-4 sm:grid-cols-3">
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Thamani ya stock</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900"><%= number_to_currency(@total_stock_value, unit: "TZS ", precision: 0) %></p>
+        <p class="mt-2 text-2xl font-bold text-slate-900">
+          <%= number_to_currency(@total_stock_value, unit: "TZS ", precision: 0) %>
+        </p>
       </div>
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Bidhaa (Products)</p>
@@ -21,6 +24,15 @@
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Variants</p>
         <p class="mt-2 text-2xl font-bold text-slate-900"><%= @total_variants %></p>
       </div>
+    </div>
+
+    <%# Graph ya stock kwa category %>
+    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold text-slate-900">Thamani ya stock kwa category</h2>
+      <%= bar_chart @stock_by_category,
+            colors: ["#4f46e5"],
+            height: "260px",
+            library: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } %>
     </div>
 
     <%# Low stock %>
@@ -56,18 +68,5 @@
       <% end %>
     </div>
 
-  <%# Graph %>
-<div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-  <h2 class="mb-4 text-sm font-semibold text-slate-900">Thamani ya stock kwa category</h2>
-  <%= bar_chart @stock_by_category,
-        colors: ["#4f46e5"],
-        height: "260px",
-        library: {
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        } %>
-</div>
-</div>
-
-
   </div>
+</div>

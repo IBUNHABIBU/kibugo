@@ -2,18 +2,32 @@
 <div class="min-h-screen bg-slate-50 py-8">
   <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
 
+    <%# Header %>
     <div class="mb-6">
       <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ripoti ya Faida</h1>
-      <p class="mt-1 text-sm text-slate-500"><%= @from.strftime("%d/%m/%Y") %> — <%= @to.strftime("%d/%m/%Y") %></p>
+      <p class="mt-1 text-sm text-slate-500">
+        <%= @from.strftime("%d/%m/%Y") %> — <%= @to.strftime("%d/%m/%Y") %>
+      </p>
     </div>
 
-    <%# Filters %>
-    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <%= form_with url: profit_reports_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-3" do %>
-        <%= date_field_tag :from, @from, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= date_field_tag :to, @to, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= submit_tag "Filter", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer" %>
-      <% end %>
+    <%# Filters za tarehe %>
+    <div class="mb-6">
+      <%= render "shared/date_filter",
+            url: profit_reports_path,
+            from: @from,
+            to: @to,
+            period: @period,
+            month: params[:month],
+            year: params[:year] %>
+    </div>
+
+    <%# Graph ya faida %>
+    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <h2 class="mb-4 text-sm font-semibold text-slate-900">Faida kwa siku</h2>
+      <%= line_chart @profit_by_day,
+            colors: ["#10b981"],
+            height: "260px",
+            library: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } %>
     </div>
 
     <%# P&L Card %>
@@ -21,19 +35,27 @@
       <div class="divide-y divide-slate-100">
         <div class="flex items-center justify-between px-6 py-4">
           <p class="text-sm font-medium text-slate-600">Mauzo (Revenue)</p>
-          <p class="text-lg font-semibold text-slate-900"><%= number_to_currency(@total_revenue, unit: "TZS ", precision: 0) %></p>
+          <p class="text-lg font-semibold text-slate-900">
+            <%= number_to_currency(@total_revenue, unit: "TZS ", precision: 0) %>
+          </p>
         </div>
         <div class="flex items-center justify-between px-6 py-4">
           <p class="text-sm font-medium text-slate-600">Gharama ya bidhaa (COGS)</p>
-          <p class="text-lg font-semibold text-red-600">- <%= number_to_currency(@total_cogs, unit: "TZS ", precision: 0) %></p>
+          <p class="text-lg font-semibold text-red-600">
+            - <%= number_to_currency(@total_cogs, unit: "TZS ", precision: 0) %>
+          </p>
         </div>
         <div class="flex items-center justify-between bg-slate-50 px-6 py-4">
           <p class="text-sm font-semibold text-slate-900">Faida ghafi (Gross Profit)</p>
-          <p class="text-lg font-bold text-slate-900"><%= number_to_currency(@gross_profit, unit: "TZS ", precision: 0) %></p>
+          <p class="text-lg font-bold text-slate-900">
+            <%= number_to_currency(@gross_profit, unit: "TZS ", precision: 0) %>
+          </p>
         </div>
         <div class="flex items-center justify-between px-6 py-4">
           <p class="text-sm font-medium text-slate-600">Matumizi (Expenses)</p>
-          <p class="text-lg font-semibold text-red-600">- <%= number_to_currency(@total_expenses, unit: "TZS ", precision: 0) %></p>
+          <p class="text-lg font-semibold text-red-600">
+            - <%= number_to_currency(@total_expenses, unit: "TZS ", precision: 0) %>
+          </p>
         </div>
         <div class="flex items-center justify-between bg-emerald-50 px-6 py-4">
           <p class="text-base font-bold text-slate-900">Faida halisi (Net Profit)</p>
@@ -45,16 +67,4 @@
     </div>
 
   </div>
-</div>
-
-<%# Graph %>
-<div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-  <h2 class="mb-4 text-sm font-semibold text-slate-900">Faida kwa siku</h2>
-  <%= line_chart @profit_by_day,
-        colors: ["#10b981"],
-        height: "260px",
-        library: {
-          plugins: { legend: { display: false } },
-          scales: { y: { beginAtZero: true } }
-        } %>
 </div>

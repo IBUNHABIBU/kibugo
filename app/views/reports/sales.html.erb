@@ -2,28 +2,35 @@
 <div class="min-h-screen bg-slate-50 py-8">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
-    <div class="mb-6 flex items-center justify-between">
+    <%# Header %>
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Ripoti ya Mauzo</h1>
-        <p class="mt-1 text-sm text-slate-500"><%= @from.strftime("%d/%m/%Y") %> — <%= @to.strftime("%d/%m/%Y") %></p>
+        <p class="mt-1 text-sm text-slate-500">
+          <%= @from.strftime("%d/%m/%Y") %> — <%= @to.strftime("%d/%m/%Y") %>
+        </p>
       </div>
-      <%= link_to "Ripoti zote", reports_path, class: "text-sm text-indigo-600 hover:underline" %>
+      <%= link_to "Ripoti zote", reports_path, class: "text-sm font-medium text-indigo-600 hover:text-indigo-700" %>
     </div>
 
-    <%# Filters %>
-    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <%= form_with url: sales_reports_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-3" do %>
-        <%= date_field_tag :from, @from, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= date_field_tag :to, @to, class: "rounded-lg border border-slate-300 px-3 py-2 text-sm" %>
-        <%= submit_tag "Filter", class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 cursor-pointer" %>
-      <% end %>
+    <%# Filters za tarehe %>
+    <div class="mb-6">
+      <%= render "shared/date_filter",
+            url: sales_reports_path,
+            from: @from,
+            to: @to,
+            period: @period,
+            month: params[:month],
+            year: params[:year] %>
     </div>
 
     <%# Takwimu 3 %>
     <div class="mb-6 grid gap-4 sm:grid-cols-3">
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Jumla ya mauzo</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900"><%= number_to_currency(@total_revenue, unit: "TZS ", precision: 0) %></p>
+        <p class="mt-2 text-2xl font-bold text-slate-900">
+          <%= number_to_currency(@total_revenue, unit: "TZS ", precision: 0) %>
+        </p>
       </div>
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Bidhaa zilizouzwa</p>
@@ -37,55 +44,28 @@
 
     <%# Graphs %>
     <div class="mb-6 grid gap-4 lg:grid-cols-2">
-      <%# Mauzo kwa siku (line chart) %>
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-sm font-semibold text-slate-900">Mauzo kwa siku</h2>
         <%= line_chart @sales_by_day,
               colors: ["#4f46e5"],
               height: "260px",
-              library: {
-                plugins: {
-                  legend: { display: false }
-                },
-                scales: {
-                  y: { beginAtZero: true }
-                }
-              } %>
+              library: { plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } } %>
       </div>
 
-      <%# Mauzo kwa category (pie chart) %>
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-sm font-semibold text-slate-900">Mauzo kwa category</h2>
         <%= pie_chart @sales_by_category,
               colors: ["#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4"],
               height: "260px",
               donut: true,
-              library: {
-                plugins: {
-                  legend: { position: "bottom" }
-                }
-              } %>
+              library: { plugins: { legend: { position: "bottom" } } } %>
       </div>
     </div>
 
-    <%# Mauzo kwa bidhaa (bar chart) %>
-    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h2 class="mb-4 text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi</h2>
-      <%= bar_chart @sales_by_product.map { |r| ["#{r.product_name} — #{r.variant_name}", r.total_revenue.to_f] }.to_h,
-            colors: ["#4f46e5"],
-            height: "320px",
-            library: {
-              plugins: {
-                legend: { display: false }
-              },
-              indexAxis: "y"
-            } %>
-    </div>
-
-    <%# Mauzo kwa bidhaa (table) %>
+    <%# Top products %>
     <div class="mb-6 rounded-xl border border-slate-200 bg-white shadow-sm">
       <div class="border-b border-slate-100 px-5 py-4">
-        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi (top 10)</h2>
+        <h2 class="text-sm font-semibold text-slate-900">Bidhaa zinazouzwa zaidi</h2>
       </div>
       <div class="overflow-hidden">
         <table class="min-w-full divide-y divide-slate-200 text-sm">
@@ -103,7 +83,9 @@
                 <td class="px-5 py-3 font-medium text-slate-900"><%= row.product_name %></td>
                 <td class="px-5 py-3 text-slate-600"><%= row.variant_name %></td>
                 <td class="px-5 py-3 text-right text-slate-700"><%= row.total_quantity.to_f %></td>
-                <td class="px-5 py-3 text-right font-semibold text-slate-900"><%= number_to_currency(row.total_revenue, unit: "TZS ", precision: 0) %></td>
+                <td class="px-5 py-3 text-right font-semibold text-slate-900">
+                  <%= number_to_currency(row.total_revenue, unit: "TZS ", precision: 0) %>
+                </td>
               </tr>
             <% end %>
           </tbody>
@@ -121,7 +103,7 @@
           <thead class="bg-slate-50">
             <tr>
               <th class="px-5 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">Mtumiaji</th>
-              <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Idadi ya mauzo</th>
+              <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Mauzo</th>
               <th class="px-5 py-3 text-right text-xs font-semibold uppercase tracking-wider text-slate-500">Jumla</th>
             </tr>
           </thead>
@@ -130,7 +112,9 @@
               <tr class="hover:bg-slate-50 transition">
                 <td class="px-5 py-3 font-medium text-slate-900"><%= row.first_name %> <%= row.last_name %></td>
                 <td class="px-5 py-3 text-right text-slate-700"><%= row.total_sales %></td>
-                <td class="px-5 py-3 text-right font-semibold text-slate-900"><%= number_to_currency(row.total_revenue, unit: "TZS ", precision: 0) %></td>
+                <td class="px-5 py-3 text-right font-semibold text-slate-900">
+                  <%= number_to_currency(row.total_revenue, unit: "TZS ", precision: 0) %>
+                </td>
               </tr>
             <% end %>
           </tbody>
