@@ -38,12 +38,12 @@
           <div class="grid grid-cols-2 gap-3">
             <div>
               <%= label_tag :quantity, "Qty", class: "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5" %>
-              <%= number_field_tag "sale_item[quantity]", 1, step: "0.01", min: "0.01",
+              <%= number_field_tag "sale_item[quantity]", 1, step: "1", min: "1",
                     class: "w-full rounded-lg border border-slate-300 px-3 py-3 text-base text-center text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
             </div>
             <div>
               <%= label_tag :unit_price, "Bei (TZS)", class: "block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5" %>
-              <%= number_field_tag "sale_item[unit_price]", nil, step: "0.01", min: "0",
+              <%= number_field_tag "sale_item[unit_price]", nil, step: "100", min: "0",
                     placeholder: "0",
       data: { pos_target: "priceInput" },
                     class: "w-full rounded-lg border border-slate-300 px-3 py-3 text-base text-center text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
