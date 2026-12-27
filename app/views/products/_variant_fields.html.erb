@@ -31,4 +31,16 @@
     <%= f.number_field :stock_quantity, step: "1",
           class: "mt-1 w-full rounded-md border border-gray-300 px-2 py-1.5 text-sm" %>
   </div>
+
+  <div>
+   <%# app/views/products/_variant_fields.html.erb %>
+<div>
+  <%= f.label :low_stock_threshold, "Low stock (min 5)", class: "block text-xs font-medium text-slate-600" %>
+  <%= f.number_field :low_stock_threshold,
+        step: "1",
+        min: "5",
+        value: f.object.low_stock_threshold || 5,
+        class: "mt-1 w-full rounded-lg border border-slate-300 px-2 py-1.5 text-sm" %>
+</div>
+  </div>
 </div>

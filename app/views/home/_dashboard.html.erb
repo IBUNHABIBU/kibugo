@@ -151,8 +151,8 @@
               <p class="truncate text-xs text-slate-500"><%= v.name %></p>
             </div>
             <div class="ml-3 text-right">
-              <p class="text-sm font-semibold text-red-600"><%= v.formatted_stock %></p>
-              <p class="text-xs text-slate-500">Kiwango: <%= v.low_stock_threshold %></p>
+              <p class="text-sm font-semibold text-red-600"><%= pluralize(v.stock_quantity, v.unit) %></p>
+              <p class="text-xs text-slate-500">Kiwango: <%= pluralize(v.stock_quantity.to_i, v.unit) %></p>
             </div>
           </div>
         <% end %>

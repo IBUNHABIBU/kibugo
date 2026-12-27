@@ -45,6 +45,8 @@ class Variant < ApplicationRecord
     end
   end
 
+ 
+
   private
 
   def normalize_sku
