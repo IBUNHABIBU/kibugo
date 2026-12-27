@@ -1,19 +1,21 @@
 # app/controllers/purchases_controller.rb
 class PurchasesController < ApplicationController
+  include DateFilterHelper
   before_action :authenticate_user!
   before_action :set_purchase, only: %i[show destroy]
 
   def index
     @purchases = Purchase.recent.includes(:user, :supplier)
 
-    # Filters
-    @purchases = @purchases.where(supplier_id: params[:supplier_id]) if params[:supplier_id].present?
-    @purchases = @purchases.where("date >= ?", params[:from]) if params[:from].present?
-    @purchases = @purchases.where("date <= ?", params[:to]) if params[:to].present?
+    @filter = resolve_date_filter(params)
+    @from = @filter[:from]
+    @to   = @filter[:to]
 
-    # Summary
-    @today_total = Purchase.today.sum(:total)
-    @month_total = Purchase.this_month.sum(:total)
+    @purchases = @purchases.where(date: @from..@to)
+    @purchases = @purchases.where(supplier_id: params[:supplier_id]) if params[:supplier_id].present?
+
+    @period_total = @purchases.sum(:total)
+    @period_count = @purchases.count
 
     @purchases = @purchases.limit(100)
   end

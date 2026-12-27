@@ -1,4 +1,35 @@
-<%# app/views/sales/index.html.erb %>
+<%# app/views/sales/index.html.erb — sehemu ya filters %>
+<div class="mb-4">
+  <%= render "shared/date_filter",
+        url: sales_path,
+        from: @from,
+        to: @to,
+        period: @period,
+        month: params[:month],
+        year: params[:year] %>
+</div>
+
+<%# Filters za ziada (search, malipo) — kama ilivyo %>
+<div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+  <%= form_with url: sales_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-4" do %>
+    <%= hidden_field_tag :period, @period %>
+    <%= hidden_field_tag :month, params[:month] %>
+    <%= hidden_field_tag :year, params[:year] %>
+
+    <%= text_field_tag :q, params[:q], placeholder: "Tafuta #...",
+          class: "sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+    <%= select_tag :payment_method,
+          options_for_select([["Malipo yote", ""], ["Cash", "cash"], ["Mobile Money", "mobile_money"], ["Card", "card"]], params[:payment_method]),
+          class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+    <div class="flex gap-2">
+      <%= link_to "Reset", sales_path,
+            class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition min-h-[44px]" %>
+      <%= submit_tag "Filter",
+            class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer min-h-[44px]" %>
+    </div>
+  <% end %>
+</div>
+
 <div class="min-h-screen bg-slate-50 py-8">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -7,7 +38,8 @@
       <div>
         <h1 class="text-2xl font-bold tracking-tight text-slate-900">Mauzo</h1>
         <p class="mt-1 text-sm text-slate-500">
-          <%= current_user.admin? ? "Mauzo yote ya duka" : "Mauzo yako" %>
+          <%= @from&.strftime("%d/%m/%Y") %> — <%= @to&.strftime("%d/%m/%Y") %>
+          <%= current_user.admin? ? "· Mauzo yote ya duka" : "· Mauzo yako" %>
         </p>
       </div>
       <%= link_to new_sale_path,
@@ -19,65 +51,24 @@
       <% end %>
     </div>
 
-    <%# Takwimu 3 %>
+    <%# Takwimu za kipindi %>
     <div class="mb-6 grid gap-4 sm:grid-cols-3">
-      <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </div>
-        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Mauzo ya leo</p>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Mauzo ya kipindi</p>
         <p class="mt-2 text-2xl font-bold text-slate-900">
-          <%= number_to_currency(@today_revenue, unit: "TZS ", precision: 0) %>
+          <%= number_to_currency(@period_revenue, unit: "TZS ", precision: 0) %>
         </p>
       </div>
-
-      <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-          </svg>
-        </div>
-        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Mauzo ya wiki</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900">
-          <%= number_to_currency(@week_revenue, unit: "TZS ", precision: 0) %>
-        </p>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Bidhaa zilizouzwa</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900"><%= @period_items.to_i %></p>
       </div>
-
-      <div class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <div class="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
-          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Mauzo ya mwezi</p>
-        <p class="mt-2 text-2xl font-bold text-slate-900">
-          <%= number_to_currency(@month_revenue, unit: "TZS ", precision: 0) %>
-        </p>
+      <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-slate-500">Idadi ya mauzo</p>
+        <p class="mt-2 text-2xl font-bold text-slate-900"><%= @period_sales %></p>
       </div>
     </div>
 
-    <%# Filters %>
-    <div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <%= form_with url: sales_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-5" do %>
-        <%= text_field_tag :q, params[:q], placeholder: "Tafuta #...",
-              class: "sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-        <%= date_field_tag :from, params[:from],
-              class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-        <%= date_field_tag :to, params[:to],
-              class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-        <%= select_tag :payment_method,
-              options_for_select([["Malipo yote", ""], ["Cash", "cash"], ["Mobile Money", "mobile_money"], ["Card", "card"]], params[:payment_method]),
-              class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-        <div class="sm:col-span-5 flex justify-end gap-2">
-          <%= link_to "Reset", sales_path,
-                class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition" %>
-          <%= submit_tag "Filter",
-                class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer" %>
-        </div>
-      <% end %>
-    </div>
 
     <%# Mobile: cards %>
     <div class="space-y-3 sm:hidden">

@@ -1,32 +1,33 @@
 # app/controllers/sales_controller.rb
 class SalesController < ApplicationController
+  include DateFilterHelper
   before_action :authenticate_user!
   before_action :set_sale, only: %i[show edit update destroy complete]
   before_action :ensure_draft, only: %i[edit update]
 
-# app/controllers/sales_controller.rb
-def index
-  base = current_user.admin? ? Sale : current_user.sales
-  @sales = base.completed.includes(:user, :sale_items)
+  def index
+    base = current_user.admin? ? Sale : current_user.sales
+    @sales = base.completed.includes(:user, :sale_items)
 
-  # Filters
-  if params[:q].present?
-    @sales = @sales.where("sales.id::text ILIKE :q", q: "%#{params[:q]}%")
+    @filter = resolve_date_filter(params)
+    @from = @filter[:from]
+    @to   = @filter[:to]
+    @period = @filter[:period]
+
+    @sales = @sales.where(created_at: @from.beginning_of_day..@to.end_of_day)
+
+    if params[:q].present?
+      @sales = @sales.where("sales.id::text ILIKE :q", q: "%#{params[:q]}%")
+    end
+    @sales = @sales.where(payment_method: params[:payment_method]) if params[:payment_method].present?
+
+    @period_revenue = @sales.sum(:total)
+    @period_items   = @sales.joins(:sale_items).sum("sale_items.quantity")
+    @period_sales   = @sales.count
+
+    @sales = @sales.recent.limit(100)
   end
-  @sales = @sales.where("sales.created_at >= ?", params[:from]) if params[:from].present?
-  @sales = @sales.where("sales.created_at <= ?", params[:to]) if params[:to].present?
-  @sales = @sales.where(payment_method: params[:payment_method]) if params[:payment_method].present?
 
-  # Summary (based on filters, not all time)
-  @today_revenue = current_user.admin? ? Sale.completed.today.sum(:total) : current_user.sales.completed.today.sum(:total)
-  @week_revenue  = current_user.admin? ? Sale.completed.where("created_at >= ?", 1.week.ago).sum(:total) : current_user.sales.completed.where("created_at >= ?", 1.week.ago).sum(:total)
-  @month_revenue = current_user.admin? ? Sale.completed.where("created_at >= ?", 1.month.ago).sum(:total) : current_user.sales.completed.where("created_at >= ?", 1.month.ago).sum(:total)
-
-  @sales = @sales.recent.limit(100)
-end
-
-  # app/controllers/sales_controller.rb
-# app/controllers/sales_controller.rb
 def show
   base = current_user.admin? ? Sale : current_user.sales
   @sale = base.includes(sale_items: { variant: :product }, user: []).find(params[:id])

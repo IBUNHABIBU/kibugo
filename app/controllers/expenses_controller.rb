@@ -1,5 +1,6 @@
 # app/controllers/expenses_controller.rb
 class ExpensesController < ApplicationController
+  include DateFilterHelper
   before_action :authenticate_user!
   before_action :require_admin!
   before_action :set_expense, only: %i[edit update destroy]
@@ -7,15 +8,15 @@ class ExpensesController < ApplicationController
   def index
     @expenses = Expense.recent.includes(:user)
 
-    # Filters
-    @expenses = @expenses.where(category: params[:category]) if params[:category].present?
-    @expenses = @expenses.where("date >= ?", params[:from]) if params[:from].present?
-    @expenses = @expenses.where("date <= ?", params[:to]) if params[:to].present?
+    @filter = resolve_date_filter(params)
+    @from = @filter[:from]
+    @to   = @filter[:to]
 
-    # Summary
-    @today_total = Expense.today.sum(:amount)
-    @month_total = Expense.this_month.sum(:amount)
-    @total_count = @expenses.count
+    @expenses = @expenses.where(date: @from..@to)
+    @expenses = @expenses.where(category: params[:category]) if params[:category].present?
+
+    @period_total = @expenses.sum(:amount)
+    @period_count = @expenses.count
 
     @expenses = @expenses.limit(100)
   end
