@@ -98,7 +98,7 @@
               </div>
               <div class="text-right">
                 <p class="text-sm font-semibold <%= variant.low_stock? ? 'text-red-600' : 'text-slate-900' %>">
-                  <%= variant.formatted_stock %>
+                 <%= pluralize(variant.stock_quantity.to_i, variant.unit) %>
                 </p>
                 <% if variant.low_stock? %>
                   <span class="text-[10px] font-semibold uppercase text-red-600">Low</span>

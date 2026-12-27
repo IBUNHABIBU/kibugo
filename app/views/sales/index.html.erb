@@ -82,7 +82,9 @@
               <span class="text-xs text-slate-500"><%= sale.created_at.strftime("%d/%m %H:%M") %></span>
             </div>
             <div class="mt-2 flex items-center justify-between">
-              <span class="text-sm text-slate-600"><%= sale.item_count.to_i %> bidhaa</span>
+            <span class="text-sm text-slate-600">
+              <%= pluralize(sale.item_count.to_i, "item") %>
+            </span>
               <span class="text-lg font-bold text-slate-900"><%= number_to_currency(sale.total, unit: "TZS ", precision: 0) %></span>
             </div>
             <div class="mt-2 flex items-center gap-2">

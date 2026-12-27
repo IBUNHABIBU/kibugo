@@ -23,20 +23,18 @@ class Variant < ApplicationRecord
     stock_quantity <= low_stock_threshold
   end
 
-  def unit_label
+  def unit_label(quantity = nil)
     case unit
-    when "piece" then "pcs"
+    when "piece" then "pc"
     when "meter" then "m"
-    when "roll"  then "rolls"
+    when "roll"  then "roll"
     end
   end
 
-  def formatted_stock
-    if unit == "piece"
-      "#{stock_quantity.to_i} #{unit_label}"
-    else
-      "#{stock_quantity} #{unit_label}"
-    end
+   def formatted_stock
+    qty = unit == "piece" ? stock_quantity.to_i : stock_quantity
+    qty = qty.to_i if qty == qty.to_i
+    "#{qty} #{unit_label(qty)}"
   end
 
   def reduce_stock!(amount)

@@ -111,7 +111,9 @@
                       <div class="text-xs text-slate-500"><%= item.variant.name %></div>
                     </td>
                     <td class="px-4 py-3 text-right text-slate-700 whitespace-nowrap">
-                      <%= item.quantity %> <span class="text-xs text-slate-500"><%= item.variant.unit_label %></span>
+                    <span class="text-xs text-slate-500">
+                      <%= pluralize(item.quantity.to_i, item.variant.unit_label) %>
+                    </span>
                     </td>
                     <td class="px-4 py-3 text-right text-slate-600 whitespace-nowrap">
                       <%= number_to_currency(item.unit_price, unit: "TZS ", precision: 0) %>
