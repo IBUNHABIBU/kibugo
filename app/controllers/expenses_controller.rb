@@ -5,12 +5,14 @@ class ExpensesController < ApplicationController
   before_action :require_admin!
   before_action :set_expense, only: %i[edit update destroy]
 
+  
   def index
     @expenses = Expense.recent.includes(:user)
 
     @filter = resolve_date_filter(params)
     @from = @filter[:from]
     @to   = @filter[:to]
+    @period = @filter[:period]
 
     @expenses = @expenses.where(date: @from..@to)
     @expenses = @expenses.where(category: params[:category]) if params[:category].present?

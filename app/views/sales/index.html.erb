@@ -1,35 +1,4 @@
-<%# app/views/sales/index.html.erb — sehemu ya filters %>
-<div class="mb-4">
-  <%= render "shared/date_filter",
-        url: sales_path,
-        from: @from,
-        to: @to,
-        period: @period,
-        month: params[:month],
-        year: params[:year] %>
-</div>
-
-<%# Filters za ziada (search, malipo) — kama ilivyo %>
-<div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-  <%= form_with url: sales_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-4" do %>
-    <%= hidden_field_tag :period, @period %>
-    <%= hidden_field_tag :month, params[:month] %>
-    <%= hidden_field_tag :year, params[:year] %>
-
-    <%= text_field_tag :q, params[:q], placeholder: "Tafuta #...",
-          class: "sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-    <%= select_tag :payment_method,
-          options_for_select([["Malipo yote", ""], ["Cash", "cash"], ["Mobile Money", "mobile_money"], ["Card", "card"]], params[:payment_method]),
-          class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
-    <div class="flex gap-2">
-      <%= link_to "Reset", sales_path,
-            class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition min-h-[44px]" %>
-      <%= submit_tag "Filter",
-            class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer min-h-[44px]" %>
-    </div>
-  <% end %>
-</div>
-
+<%# app/views/sales/index.html.erb %>
 <div class="min-h-screen bg-slate-50 py-8">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
 
@@ -51,6 +20,40 @@
       <% end %>
     </div>
 
+    <%# Filters za tarehe — NDANI ya container %>
+    <div class="mb-4">
+      <%= render "shared/date_filter",
+            url: sales_path,
+            from: @from,
+            to: @to,
+            period: @period,
+            month: params[:month],
+            year: params[:year] %>
+    </div>
+
+    <%# Filters za ziada (search, malipo) %>
+    <div class="mb-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <%= form_with url: sales_path, method: :get, local: true, class: "grid gap-3 sm:grid-cols-4" do %>
+        <%= hidden_field_tag :period, @period %>
+        <%= hidden_field_tag :month, params[:month] %>
+        <%= hidden_field_tag :year, params[:year] %>
+        <%= hidden_field_tag :from, params[:from] %>
+        <%= hidden_field_tag :to, params[:to] %>
+
+        <%= text_field_tag :q, params[:q], placeholder: "Tafuta #...",
+              class: "sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+        <%= select_tag :payment_method,
+              options_for_select([["Malipo yote", ""], ["Cash", "cash"], ["Mobile Money", "mobile_money"], ["Card", "card"]], params[:payment_method]),
+              class: "rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 focus:outline-none min-h-[44px]" %>
+        <div class="flex gap-2">
+          <%= link_to "Reset", sales_path,
+                class: "rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 transition min-h-[44px]" %>
+          <%= submit_tag "Filter",
+                class: "rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition cursor-pointer min-h-[44px]" %>
+        </div>
+      <% end %>
+    </div>
+
     <%# Takwimu za kipindi %>
     <div class="mb-6 grid gap-4 sm:grid-cols-3">
       <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -68,7 +71,6 @@
         <p class="mt-2 text-2xl font-bold text-slate-900"><%= @period_sales %></p>
       </div>
     </div>
-
 
     <%# Mobile: cards %>
     <div class="space-y-3 sm:hidden">

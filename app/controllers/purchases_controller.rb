@@ -4,12 +4,14 @@ class PurchasesController < ApplicationController
   before_action :authenticate_user!
   before_action :set_purchase, only: %i[show destroy]
 
+  
   def index
     @purchases = Purchase.recent.includes(:user, :supplier)
 
     @filter = resolve_date_filter(params)
     @from = @filter[:from]
     @to   = @filter[:to]
+    @period = @filter[:period]
 
     @purchases = @purchases.where(date: @from..@to)
     @purchases = @purchases.where(supplier_id: params[:supplier_id]) if params[:supplier_id].present?
